@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Raportownia demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an operations report a network manager opens every month
+   IDEA the monthly service report: one batch file in, the network's health out
+   PICTURE stacked monthly columns of handled, cancelled and refused jobs, with refusal rates by city beside
+   COLOUR deep sea sidebar, white ground, green/blue/red for job outcome, blue/amber for own vs partner points
+   TYPE Hanken Grotesk 300 for big figures + Hanken Grotesk
+   LAYOUT sidebar | finding title, KPI row, main chart with side chart; phone: top bar, stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#14181d);--pan:light-dark(#f4f7fa,#1b2129);--ink:light-dark(#0f1b2d,#e8edf3);--mute:light-dark(#566475,#9eabb9);--line:light-dark(#e1e7ee,#2b333d);--side:light-dark(#0a2540,#071a2e);--btn:light-dark(#c92a63,#d9407a);--z:light-dark(#2f7d50,#3fa36c);--a:light-dark(#3f7fc0,#4f8fd6);--o:light-dark(#c2412b,#e2603f);--own:light-dark(#1f5aa6,#4f8fd6);--par:light-dark(#c98410,#c98a22);--bad:light-dark(#b3261e,#ff8a7a);--good:light-dark(#1f6b42,#7fd6a4)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100%}
+.side{background:var(--side);color:#dbe7f5;padding:22px 14px;display:flex;flex-direction:column;gap:22px}
+.brand{display:flex;gap:10px;align-items:center;padding:0 6px}
+.brand b{display:block;font-size:19px;color:#fff}
+.brand span{display:block;font-size:13px;color:#8fd3ff}
+#nav{display:flex;flex-direction:column;gap:4px}
+#nav button{background:none;border:0;text-align:left;padding:10px 12px;border-radius:8px;cursor:pointer;color:#cfdcec;min-height:44px}
+#nav button:hover{background:#ffffff14}
+#nav button.on{background:#ffffff24;color:#fff;font-weight:600}
+.demo{margin-top:auto;font-size:13px;color:#a9bdd3;border-top:1px solid #ffffff22;padding:14px 6px 0}
+main{padding:26px clamp(16px,3vw,36px) 56px;max-width:1300px}
+h1{font-size:clamp(26px,3vw,36px);line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance;max-width:26ch}
+h2{font-size:18px;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:8px 0 0;max-width:70ch}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0}
+select,input[type=number],input[type=text]{font-size:16px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 11px;min-height:44px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--bg);padding:9px 13px;min-height:42px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--ink);color:var(--bg);font-weight:600}
+.btn{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 14px;min-height:44px;cursor:pointer;font-weight:600;white-space:nowrap}
+.btn:hover{background:var(--pan)}
+.btn.pri{background:var(--btn);border-color:var(--btn);color:#fff}
+.ml{margin-left:auto}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--own);outline-offset:2px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:22px}
+.kpi{background:var(--bg);padding:14px 16px}
+.kpi span{display:block;font-size:14px;color:var(--mute)}
+.kpi b{display:block;font-weight:300;font-size:clamp(28px,3.2vw,38px);line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi small{font-size:13px;color:var(--mute)}
+.dn{color:var(--good);font-weight:600}.upb{color:var(--bad);font-weight:600}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px 16px 12px;background:var(--bg)}
+.card p.c{color:var(--mute);font-size:14px;margin:0 0 10px}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin:4px 0 8px}
+.leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.fig{position:relative;height:300px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{fill:var(--mute);font-size:13px;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+svg .tot{fill:var(--ink);font-weight:600}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.45;padding:8px 10px;border-radius:8px;white-space:nowrap;z-index:3;transform:translate(-50%,-100%)}
+.tip[hidden]{display:none}
+.rows{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;gap:6px 10px;align-items:center;font-size:14px}
+.rows .nm{white-space:nowrap}
+.trackb{height:12px;border-radius:0 4px 4px 0;min-width:2px}
+.pair{display:grid;gap:3px}
+.vals{display:grid;gap:0;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink);font-size:13px;line-height:15px}
+.rows .ex{color:var(--mute)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:bottom;white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid var(--line)}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.city td{font-weight:700;background:var(--pan)}
+.pill{display:inline-block;font-size:13px;padding:0 8px;border-radius:99px;white-space:nowrap;border:1px solid}
+.p-own{color:var(--own)}.p-par{color:var(--par)}
+.mini{display:inline-block;height:8px;border-radius:0 3px 3px 0;background:var(--o);vertical-align:middle;margin-right:8px}
+.staff{display:grid;gap:14px;margin-top:8px}
+.srow{display:grid;grid-template-columns:130px minmax(0,1fr) 92px 130px;gap:12px;align-items:center}
+.sbar{position:relative;height:26px;background:var(--pan);border-radius:6px}
+.sbar .have{position:absolute;left:0;top:0;bottom:0;background:var(--own);border-radius:6px 0 0 6px}
+.sbar .need{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--ink);border-radius:2px}
+.srow input{width:80px;text-align:right;min-height:40px}
+.gap{font-weight:600;font-size:15px}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:22px;text-align:center;background:var(--pan)}
+.drop.over{border-color:var(--own)}
+.drop label{display:inline-block;margin-top:10px}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.msg{margin:12px 0 0;font-size:15px}
+.msg.err{color:var(--bad)}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px;margin-top:22px}
+.chk{display:flex;gap:10px;align-items:center;min-height:40px}
+.chk input{width:20px;height:20px}
+.mrow{display:grid;grid-template-columns:110px 130px;gap:10px;align-items:center;margin:6px 0}
+.mrow input{width:130px;text-align:right}
+details{margin-top:10px;font-size:14px}
+summary{cursor:pointer;color:var(--mute);min-height:32px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:10px;max-width:min(560px,calc(100% - 32px));font-size:14px;z-index:10}
+.toast[hidden]{display:none}
+@media(max-width:1000px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){
+.app{grid-template-columns:minmax(0,1fr)}
+.side{flex-direction:row;flex-wrap:wrap;align-items:center;padding:12px 16px;gap:8px 16px}
+#nav{flex-direction:row;flex-wrap:wrap}
+.demo{margin:0;border:0;padding:0;width:100%}
+}
+@media(max-width:600px){
+.ml{margin-left:0}
+.rows{grid-template-columns:minmax(0,1fr) max-content}
+.rows .nm{grid-column:1/-1;white-space:normal;margin-top:4px}
+.fig{height:250px}
+.srow{grid-template-columns:minmax(0,1fr) 90px;gap:6px 10px}
+.srow .sbar{grid-column:1/-1;grid-row:2}
+.srow .gap{grid-column:1/-1}
+table{font-size:13px}th,td{padding:6px 5px}
+}
+@media(prefers-reduced-motion:no-preference){.trackb,.sbar .have{transition:width .35s ease}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="3" y="3" width="28" height="28" rx="7" fill="#8fd3ff"/><circle cx="17" cy="19" r="7.5" fill="none" stroke="#0a2540" stroke-width="2.6"/><rect x="8" y="7" width="7" height="3" rx="1.5" fill="#0a2540"/><circle cx="25" cy="8.5" r="1.6" fill="#0a2540"/></svg>
+      <div><b>Raportownia</b><span>Dobrze Naprawione · serwis AGD</span></div>
+    </div>
+    <nav id="nav" aria-label="Widoki">
+      <button data-v="przeglad" class="on" type="button">Przegląd</button>
+      <button data-v="lokacje" type="button">Lokacje</button>
+      <button data-v="obsada" type="button">Obsada techników</button>
+      <button data-v="import" type="button">Import i ustawienia</button>
+    </nav>
+    <div class="demo">Wersja demonstracyjna. Sieć serwisów, punkty i zgłoszenia są fikcyjne.<a href="../portfolio.html" style="display:inline-block;margin-top:10px;color:inherit;font-weight:600">← Wróć do portfolio Daniela P.</a></div>
+  </aside>
+  <main>
+    <section id="v-przeglad" class="view">
+      <h1 id="o-title">Raport sieci serwisów</h1>
+      <p class="sub" id="o-sub"></p>
+      <div class="bar" id="o-bar"></div>
+      <div class="kpis" id="o-kpi"></div>
+      <div class="grid">
+        <div class="card">
+          <h2>Zgłoszenia miesięcznie</h2>
+          <p class="c">Kliknij kolumnę, żeby przefiltrować raport do miesiąca.</p>
+          <div class="leg"><span><i style="background:var(--z)"></i>Zrealizowane</span><span><i style="background:var(--a)"></i>Anulowane przez klienta</span><span><i style="background:var(--o)"></i>Odmowy</span></div>
+          <div class="fig" id="fig"><svg id="mchart" role="img" aria-label="Zgłoszenia miesięcznie według wyniku"></svg><div class="tip" id="tip" hidden></div></div>
+          <details><summary>Pokaż dane w tabeli</summary><div class="scroll"><table id="m-tab"></table></div></details>
+        </div>
+        <div class="card">
+          <h2>Odsetek odmów według miasta</h2>
+          <p class="c">Odmowy na 100 zgłoszeń w statystyce.</p>
+          <div class="leg"><span><i style="background:var(--own)"></i>Punkty własne</span><span><i style="background:var(--par)"></i>Punkty partnerskie</span></div>
+          <div class="rows" id="cityrows"></div>
+        </div>
+        <div class="card">
+          <h2>Powody odmów</h2>
+          <p class="c">Powody wyłączone ze statystyki ustawiasz w zakładce Import i ustawienia.</p>
+          <div class="rows" id="reasons"></div>
+        </div>
+        <div class="card">
+          <h2>Utracony przychód</h2>
+          <p class="c">Odmowy × średnia wartość naprawy w danym miesiącu.</p>
+          <div class="rows" id="lost"></div>
+        </div>
+      </div>
+    </section>
+    <section id="v-lokacje" class="view" hidden>
+      <h1>Lokacje</h1>
+      <p class="sub">Wyniki każdego punktu, pogrupowane według miasta. Filtry działają tak samo jak w przeglądzie.</p>
+      <div class="bar" id="l-bar"></div>
+      <div class="scroll"><table id="l-tab"></table></div>
+    </section>
+    <section id="v-obsada" class="view" hidden>
+      <h1 id="s-title">Obsada techników</h1>
+      <p class="sub">Ilu techników potrzeba w każdym mieście, żeby obsłużyć przyjęte zgłoszenia i te odrzucone z powodu braku technika. Liczbę zatrudnionych techników możesz zmieniać.</p>
+      <div class="bar"><label for="norm">Norma zleceń na technika miesięcznie</label><input id="norm" type="number" min="5" max="200" step="1" style="width:100px"></div>
+      <div class="leg"><span><i style="background:var(--own)"></i>Zatrudnieni technicy</span><span><i style="background:var(--ink);width:3px"></i>Potrzebni technicy</span></div>
+      <div class="staff" id="staff"></div>
+    </section>
+    <section id="v-import" class="view" hidden>
+      <h1>Import i ustawienia</h1>
+      <p class="sub">Wgraj miesięczny plik wsadowy (CSV albo Excel). Dane z miesięcy, które są w pliku, zostaną zastąpione, a pozostałe zostają bez zmian.</p>
+      <div class="drop" id="drop" style="margin-top:18px">
+        <b>Przeciągnij plik tutaj</b><br><span class="sub">Wymagane kolumny: Data, Punkt, Miasto, Rodzaj punktu, Status, Powód odmowy</span><br>
+        <label class="btn pri" for="file">Wybierz plik</label><input id="file" type="file" accept=".csv,.xlsx,.xls">
+        <button class="btn" id="sample" type="button">Pobierz przykładowy plik</button>
+        <p class="msg" id="imsg" role="status"></p>
+      </div>
+      <div class="set">
+        <div class="card"><h2>Średnia wartość naprawy</h2><p class="c">Służy do liczenia utraconego przychodu. Ustawiasz ją osobno dla każdego miesiąca.</p><div id="avg"></div></div>
+        <div class="card"><h2>Powody poza statystyką</h2><p class="c">Te odmowy nie wliczają się do wskaźników ani do utraconego przychodu.</p><div id="exc"></div></div>
+        <div class="card"><h2>Dane w aplikacji</h2><div id="info" class="c" style="color:var(--ink)"></div><button class="btn" id="reset" type="button">Przywróć dane demo</button></div>
+      </div>
+    </section>
+  </main>
+</div>
+<div id="toast" class="toast" hidden role="status"></div>
+<script>
+{
+const PTS=[['Warszawa Mokotów','Warszawa','własny',120],['Warszawa Praga','Warszawa','własny',105],['Warszawa Bemowo','Warszawa','partnerski',80],['Kraków Kazimierz','Kraków','własny',110],['Kraków Nowa Huta','Kraków','partnerski',75],['Poznań Jeżyce','Poznań','własny',90],['Poznań Rataje','Poznań','partnerski',60],['Wrocław Krzyki','Wrocław','własny',100],['Wrocław Psie Pole','Wrocław','partnerski',55],['Gdańsk Wrzeszcz','Trójmiasto','własny',95],['Gdynia Redłowo','Trójmiasto','partnerski',60],['Łódź Śródmieście','Łódź','własny',70],['Łódź Bałuty','Łódź','partnerski',45],['Lublin Czuby','Lublin','partnerski',60],['Rzeszów Centrum','Rzeszów','partnerski',55]];
+const MONTHS=['2026-06','2026-07','2026-08','2026-09','2026-10','2026-11'],SEAS=[1.15,1.25,1.2,1,.95,1.05];
+const DEV=[['Pralka',.3],['Lodówka',.22],['Zmywarka',.18],['Piekarnik',.12],['Płyta indukcyjna',.1],['Suszarka',.08]];
+const SHORT={'Kraków':.04,'Wrocław':.05};
+const gen=()=>{let s=20261203;const rnd=()=>(s=s*16807%2147483647)/2147483647;const pick=a=>{let x=rnd(),c=0;for(const[k,w]of a){c+=w;if(x<c)return k}return a[a.length-1][0]};
+ const out=[];let no=1;MONTHS.forEach((m,mi)=>{const dim=new Date(+m.slice(0,4),+m.slice(5),0).getDate();PTS.forEach(([pkt,city,typ,vol])=>{const n=Math.round(vol*SEAS[mi]*(.88+rnd()*.24));
+  for(let i=0;i<n;i++){const d=m+'-'+String(1+Math.floor(rnd()*dim)).padStart(2,'0');let st='Z',pw='';const x=rnd();
+   const pBase=(typ==='własny'?.05:.11),pShort=(SHORT[city]||0)+(mi<3?.03:0),pExc=.025,pCan=.06;
+   if(x<pExc){st='O';pw=x<.015?'Duplikat zgłoszenia':'Błędne dane klienta'}
+   else if(x<pExc+pShort){st='O';pw='Brak technika'}
+   else if(x<pExc+pShort+pBase){st='O';pw=pick([['Brak części',.35],['Poza obszarem',typ==='własny'?.12:.26],['Termin poza SLA',.2],['Brak technika',.25]])}
+   else if(x<pExc+pShort+pBase+pCan)st='A';
+   out.push({id:'ZG-'+m.replace('-','').slice(2)+'-'+String(no++).padStart(5,'0'),d,m,pkt,city,typ,dev:pick(DEV),st,pw})}})});
+ return out.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0)};
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MN=['sty','lut','mar','kwi','maj','cze','lip','sie','wrz','paź','lis','gru'];
+const mS=m=>MN[+m.slice(5)-1];
+const mL=m=>MN[+m.slice(5)-1]+' '+m.slice(0,4);
+const nf=n=>Math.round(n).toLocaleString('pl-PL');
+const zl=n=>Math.round(n).toLocaleString('pl-PL')+' zł';
+const pr=(n,d=1)=>(n*100).toLocaleString('pl-PL',{minimumFractionDigits:d,maximumFractionDigits:d})+'%';
+const pp=n=>(n>0?'+':n<0?'−':'±')+Math.abs(n*100).toLocaleString('pl-PL',{minimumFractionDigits:1,maximumFractionDigits:1})+' pp';
+const DEF_AVG={'2026-06':420,'2026-07':430,'2026-08':415,'2026-09':440,'2026-10':455,'2026-11':470};
+const DEF_HAVE={'Warszawa':8,'Kraków':4,'Poznań':4,'Wrocław':3,'Trójmiasto':4,'Łódź':3,'Lublin':1,'Rzeszów':2};
+let R,AVG,EXC,HAVE,NORM,fm,ft,DL=null;
+const reset=()=>{R=gen();AVG={...DEF_AVG};EXC=new Set(['Duplikat zgłoszenia','Błędne dane klienta']);HAVE={...DEF_HAVE};NORM=40;fm='all';ft='all'};
+reset();
+(async()=>{try{DL=(window.claude&&window.claude.use)?await window.claude.use('downloads'):null}catch(e){DL=null}})();
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,4500)};
+const save=async(fn,data)=>{if(!DL){try{const b=data instanceof Blob?data:new Blob([data]);const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Pobrano plik: '+fn)}catch(e){toast('Ta przeglądarka nie pozwala tu pobrać pliku.')}return}try{await DL.save({filename:fn,data});toast('Zapisano plik: '+fn)}catch(e){if(e&&e.code==='declined')return;toast('Nie udało się zapisać pliku ('+((e&&e.code)||'błąd')+').')}};
+const XURL='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';let xp;
+const loadX=()=>xp||(xp=new Promise((res,rej)=>{const s=document.createElement('script');s.src=XURL;s.onload=res;s.onerror=()=>{xp=null;rej(new Error('load'))};document.head.appendChild(s)}));
+const months=()=>[...new Set(R.map(r=>r.m))].sort();
+const sel=(m=fm,t=ft)=>R.filter(r=>(m==='all'||r.m===m)&&(t==='all'||r.typ===t));
+const avgOf=m=>AVG[m]!=null?AVG[m]:450;
+const agg=rows=>{const a={n:rows.length,exc:0,z:0,an:0,o:0,lost:0,tech:0};for(const r of rows){if(r.st==='O'&&EXC.has(r.pw)){a.exc++;continue}if(r.st==='Z')a.z++;else if(r.st==='A')a.an++;else{a.o++;a.lost+=avgOf(r.m);if(r.pw==='Brak technika')a.tech++}}a.base=a.z+a.an+a.o;a.prz=a.z+a.an;a.rate=a.base?a.prz/a.base:0;a.orate=a.base?a.o/a.base:0;return a};
+const cities=()=>{const c={};R.forEach(r=>{c[r.city]=(c[r.city]||0)+1});return Object.keys(c).sort((a,b)=>c[b]-c[a])};
+const filters=id=>{const ms=months();$(id).innerHTML=`<select id="${id.slice(1)}-m" aria-label="Okres"><option value="all">Wszystkie miesiące (${ms.length})</option>${ms.map(m=>`<option value="${m}"${m===fm?' selected':''}>${mL(m)}</option>`).join('')}</select>
+<div class="seg" role="group" aria-label="Rodzaj punktu">${[['all','Wszystkie punkty'],['własny','Własne'],['partnerski','Partnerskie']].map(([v,l])=>`<button type="button" data-t="${v}" class="${v===ft?'on':''}">${l}</button>`).join('')}</div>
+<button class="btn pri ml" type="button" data-x>Pobierz raport Excel</button>`;if(fm!=='all')$(id+'-m').value=fm};
+
+const renderOverview=()=>{
+  filters('#o-bar');
+  const ms=months(),cur=agg(sel()),pi=ms.indexOf(fm),prev=fm!=='all'&&pi>0?agg(sel(ms[pi-1])):null;
+  const own=agg(sel(fm,'własny')),par=agg(sel(fm,'partnerski'));
+  const rs={};sel().forEach(r=>{if(r.st==='O'&&!EXC.has(r.pw))rs[r.pw]=(rs[r.pw]||0)+1});const top=Object.entries(rs).sort((a,b)=>b[1]-a[1])[0];
+  const per=fm==='all'?`${mL(ms[0])} – ${mL(ms[ms.length-1])}`:mL(fm);
+  $('#o-title').textContent=ft==='all'&&own.orate>0&&par.orate/own.orate>=1.3?`Punkty partnerskie odmawiają ${(par.orate/own.orate).toLocaleString('pl-PL',{maximumFractionDigits:1})}× częściej niż własne`:`Realizacja zgłoszeń: ${pr(cur.rate)}`;
+  $('#o-sub').textContent=`Okres: ${per}. ${top?`Najczęstszy powód odmowy: ${top[0].toLowerCase()} (${pr(top[1]/cur.o,0)} odmów).`:''} Anulowania przez klienta liczą się jako zgłoszenia przyjęte.`;
+  const d=(v,pv,fmt,goodDown)=>prev==null?'<small>cały okres</small>':(()=>{const x=v-pv;if(Math.abs(x)<1e-9)return'<small>bez zmian m/m</small>';const good=goodDown?x<0:x>0;return `<small><span class="${good?'dn':'upb'}">${fmt(x)}</span> m/m</small>`})();
+  $('#o-kpi').innerHTML=`<div class="kpi"><span>Zgłoszenia w statystyce</span><b>${nf(cur.base)}</b>${d(cur.base,prev&&prev.base,x=>(x>0?'+':'−')+nf(Math.abs(x)),false).replace('dn','').replace('upb','')}</div>
+  <div class="kpi"><span>Realizacja</span><b>${pr(cur.rate)}</b>${d(cur.rate,prev&&prev.rate,pp,false)}</div>
+  <div class="kpi"><span>Odmowy</span><b>${nf(cur.o)}</b>${d(cur.o,prev&&prev.o,x=>(x>0?'+':'−')+nf(Math.abs(x)),true)}</div>
+  <div class="kpi"><span>Utracony przychód</span><b>${zl(cur.lost)}</b>${d(cur.lost,prev&&prev.lost,x=>(x>0?'+':'−')+zl(Math.abs(x)),true)}</div>`;
+  const cs=cities(),rows=cs.map(c=>{const f=t=>agg(R.filter(r=>r.city===c&&r.typ===t&&(fm==='all'||r.m===fm)));return{c,o:f('własny'),p:f('partnerski')}});
+  const mx=Math.max(...rows.flatMap(r=>[r.o.base?r.o.orate:0,r.p.base?r.p.orate:0]),.01);
+  rows.sort((a,b)=>Math.max(b.p.orate,b.o.orate)-Math.max(a.p.orate,a.o.orate));
+  $('#cityrows').innerHTML=rows.map(r=>{const show=t=>ft==='all'||ft===t;const b=(a,col,t)=>show(t)&&a.base?`<div class="trackb" style="width:${(a.orate/mx*100).toFixed(1)}%;background:var(${col})" title="${t==='własny'?'Własne':'Partnerskie'}: ${pr(a.orate)}"></div>`:'<div style="height:12px"></div>';const v=(a,t)=>show(t)&&a.base?pr(a.orate):'—';
+    return `<span class="nm">${esc(r.c)}</span><div class="pair">${b(r.o,'--own','własny')}${b(r.p,'--par','partnerski')}</div><div class="vals"><span>${v(r.o,'własny')}</span><span>${v(r.p,'partnerski')}</span></div>`}).join('');
+  const all={};sel().forEach(r=>{if(r.st==='O')all[r.pw]=(all[r.pw]||0)+1});const re=Object.entries(all).sort((a,b)=>(EXC.has(a[0])-EXC.has(b[0]))||b[1]-a[1]),rmx=Math.max(...re.map(x=>x[1]),1);
+  $('#reasons').innerHTML=re.map(([k,n])=>{const ex=EXC.has(k);return `<span class="nm${ex?' ex':''}">${esc(k)}${ex?' (poza statystyką)':''}</span><div class="trackb" style="width:${(n/rmx*100).toFixed(1)}%;background:${ex?'var(--line)':'var(--o)'}"></div><span class="num">${nf(n)}${ex?'':' · '+pr(n/cur.o,0)}</span>`}).join('')||'<span class="sub">Brak odmów w wybranym okresie.</span>';
+  const lm=ms.map(m=>({m,l:agg(sel(m)).lost})),lmx=Math.max(...lm.map(x=>x.l),1);
+  $('#lost').innerHTML=lm.map(x=>`<span class="nm" style="${fm!=='all'&&x.m!==fm?'color:var(--mute)':''}">${mL(x.m)}</span><div class="trackb" style="width:${(x.l/lmx*100).toFixed(1)}%;background:var(--o);opacity:${fm==='all'||x.m===fm?1:.35}"></div><span class="num">${zl(x.l)}</span>`).join('')+`<span class="nm"><b>Razem</b></span><span></span><span class="num"><b>${zl(lm.reduce((s,x)=>s+x.l,0))}</b></span>`;
+  const md=ms.map(m=>({m,...agg(sel(m))}));
+  $('#m-tab').innerHTML=`<thead><tr><th>Miesiąc</th><th class="num">Zrealizowane</th><th class="num">Anulowane</th><th class="num">Odmowy</th><th class="num">Realizacja</th></tr></thead><tbody>${md.map(x=>`<tr><td>${mL(x.m)}</td><td class="num">${nf(x.z)}</td><td class="num">${nf(x.an)}</td><td class="num">${nf(x.o)}</td><td class="num">${pr(x.rate)}</td></tr>`).join('')}</tbody>`;
+  CH=md;draw();
+};
+let CH=[];
+const svg=$('#mchart'),tip=$('#tip');
+const draw=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W||!CH.length)return;
+  const L=44,Rm=8,Tp=22,B=28,iw=W-L-Rm,ih=H-Tp-B,mx=Math.max(...CH.map(x=>x.base),1);
+  const st=[1,2,5].flatMap(k=>[k*10,k*100,k*1000]).sort((a,b)=>a-b).find(s=>mx/s<=5)||1000,top=Math.ceil(mx/st)*st,y=v=>Tp+ih-v/top*ih;
+  const bw=iw/CH.length,w=Math.min(56,bw*.62);
+  let h='';for(let v=0;v<=top;v+=st)h+=`<line x1="${L}" x2="${W-Rm}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${nf(v)}</text>`;
+  CH.forEach((x,i)=>{const cx=L+bw*i+bw/2,op=fm==='all'||fm===x.m?1:.35;let acc=0;
+    [['z','--z'],['an','--a'],['o','--o']].forEach(([k,c],j)=>{const v=x[k];if(!v)return;const y0=y(acc),y1=y(acc+v);acc+=v;const hh=Math.max(0,y0-y1-(j?2:0));h+=`<rect x="${cx-w/2}" y="${y1}" width="${w}" height="${hh}" rx="${j===2?3:0}" fill="var(${c})" opacity="${op}"/>`});
+    h+=`<text class="tot" x="${cx}" y="${y(acc)-7}" text-anchor="middle" opacity="${op}">${nf(acc)}</text><text x="${cx}" y="${H-8}" text-anchor="middle">${W<420?mS(x.m):mL(x.m)}</text>`;
+    h+=`<rect data-i="${i}" x="${cx-bw/2}" y="${Tp}" width="${bw}" height="${ih}" fill="transparent" style="cursor:pointer"/>`});
+  svg.innerHTML=h};
+const ro=new ResizeObserver(draw);ro.observe(svg);
+svg.addEventListener('mousemove',e=>{const r=e.target.closest('rect[data-i]');if(!r){tip.hidden=true;return}const x=CH[+r.dataset.i],b=svg.getBoundingClientRect();
+  tip.innerHTML=`<b>${mL(x.m)}</b><br>Zrealizowane: ${nf(x.z)}<br>Anulowane: ${nf(x.an)}<br>Odmowy: ${nf(x.o)}<br>Realizacja: ${pr(x.rate)}`;tip.hidden=false;
+  const px=Math.min(Math.max(e.clientX-b.left,80),b.width-80);tip.style.left=px+'px';tip.style.top=Math.max(e.clientY-b.top-10,90)+'px'});
+svg.addEventListener('mouseleave',()=>tip.hidden=true);
+svg.addEventListener('click',e=>{const r=e.target.closest('rect[data-i]');if(!r)return;const m=CH[+r.dataset.i].m;fm=fm===m?'all':m;tip.hidden=true;renderOverview()});
+
+const renderLok=()=>{filters('#l-bar');
+  const rows=sel(),pts={};rows.forEach(r=>{(pts[r.pkt]=pts[r.pkt]||{pkt:r.pkt,city:r.city,typ:r.typ,rows:[]}).rows.push(r)});
+  const mx=Math.max(...Object.values(pts).map(p=>agg(p.rows).orate),.01);
+  const line=(nm,a,typ,cls)=>`<tr class="${cls||''}"><td>${nm}</td><td>${typ?`<span class="pill ${typ==='własny'?'p-own':'p-par'}">${typ==='własny'?'własny':'partnerski'}</span>`:''}</td><td class="num">${nf(a.base)}</td><td class="num">${nf(a.z)}</td><td class="num">${nf(a.an)}</td><td class="num">${nf(a.o)}</td><td class="num">${pr(a.rate)}</td><td class="num">${cls?'':`<span class="mini" style="width:${(a.orate/mx*50).toFixed(0)}px"></span>`}${pr(a.orate)}</td><td class="num">${zl(a.lost)}</td></tr>`;
+  $('#l-tab').innerHTML=`<thead><tr><th>Lokacja</th><th>Rodzaj</th><th class="num">Zgłoszenia</th><th class="num">Zrealizowane</th><th class="num">Anulowane</th><th class="num">Odmowy</th><th class="num">Realizacja</th><th class="num">Odsetek odmów</th><th class="num">Utracony przychód</th></tr></thead><tbody>`+
+  cities().map(c=>{const ps=Object.values(pts).filter(p=>p.city===c);if(!ps.length)return'';return line(esc(c),agg(rows.filter(r=>r.city===c)),'','city')+ps.map(p=>line(esc(p.pkt),agg(p.rows),p.typ)).join('')}).join('')+line('<b>Cała sieć</b>',agg(rows),'','city')+'</tbody>'};
+
+const staffData=()=>{const ms=fm==='all'?months():[fm];return cities().map(c=>{const a=agg(R.filter(r=>r.city===c&&ms.includes(r.m)));const per=(a.prz+a.tech)/ms.length;const need=Math.ceil(per/NORM);const have=HAVE[c]!=null?HAVE[c]:0;return{c,per,tech:a.tech/ms.length,need,have,gap:have-need}})};
+const renderStaff=()=>{$('#norm').value=NORM;const d=staffData(),mx=Math.max(...d.flatMap(x=>[x.need,x.have]),1)*1.1,short=d.filter(x=>x.gap<0);
+  $('#s-title').textContent=short.length?`Brakuje ${short.reduce((s,x)=>s-x.gap,0)} techników w ${short.length===1?'jednym mieście':short.length+' miastach'}`:'Obsada techników pokrywa potrzeby we wszystkich miastach';
+  $('#staff').innerHTML=d.map(x=>`<div class="srow"><div><b>${esc(x.c)}</b><br><small class="sub">${nf(x.per)} zleceń / mies.</small></div><div class="sbar" title="Zatrudnieni ${x.have}, potrzebni ${x.need}"><div class="have" style="width:${(x.have/mx*100).toFixed(1)}%"></div><div class="need" style="left:${(x.need/mx*100).toFixed(1)}%"></div></div><input type="number" min="0" max="99" step="1" id="h-${esc(x.c)}" data-h="${esc(x.c)}" value="${x.have}" aria-label="Zatrudnieni technicy: ${esc(x.c)}"><div class="gap" style="color:${x.gap<0?'var(--bad)':x.gap>0?'var(--good)':'var(--mute)'}">${x.gap<0?`brakuje ${-x.gap}`:x.gap>0?`nadwyżka ${x.gap}`:'obsada w normie'}<br><small class="sub" style="font-weight:400">potrzebnych: ${x.need}</small></div></div>`).join('')};
+
+const renderImport=()=>{const ms=months();
+  $('#avg').innerHTML=ms.map(m=>`<div class="mrow"><label for="avg-${m}">${mL(m)}</label><input id="avg-${m}" type="number" min="0" step="5" data-avg="${m}" value="${avgOf(m)}"></div>`).join('');
+  const rs=[...new Set(R.filter(r=>r.st==='O').map(r=>r.pw))].sort();
+  $('#exc').innerHTML=rs.map((k,i)=>`<label class="chk" for="ex-${i}"><input id="ex-${i}" type="checkbox" data-ex="${esc(k)}"${EXC.has(k)?' checked':''}>${esc(k)}</label>`).join('');
+  $('#info').innerHTML=`<p>${nf(R.length)} zgłoszeń, ${new Set(R.map(r=>r.pkt)).size} lokacji w ${cities().length} miastach.<br>Miesiące: ${ms.map(mL).join(', ')}.</p>`};
+
+const views={przeglad:renderOverview,lokacje:renderLok,obsada:renderStaff,import:renderImport};let view='przeglad';
+const show=v=>{view=v;document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));views[v]()};
+
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ł/g,'l').trim();
+const pad=n=>String(n).padStart(2,'0');
+const toDate=v=>{if(v instanceof Date&&!isNaN(v))return v.getFullYear()+'-'+pad(v.getMonth()+1)+'-'+pad(v.getDate());const s=String(v||'').trim();let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return m[1]+'-'+pad(m[2])+'-'+pad(m[3]);m=s.match(/^(\d{1,2})[.\/](\d{1,2})[.\/](\d{4})/);if(m)return m[3]+'-'+pad(m[2])+'-'+pad(m[1]);return null};
+const parseCSV=t=>{t=t.replace(/^﻿/,'');const d=(t.split('\n')[0].match(/;/g)||[]).length>=(t.split('\n')[0].match(/,/g)||[]).length?';':',';const out=[];let row=[],f='',q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===d){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);f='';if(row.some(x=>x.trim()))out.push(row);row=[]}else f+=c}
+  row.push(f);if(row.some(x=>x.trim()))out.push(row);return out};
+const ingest=(aoa,name)=>{const msg=$('#imsg');msg.className='msg';
+  if(!aoa.length){msg.className='msg err';msg.textContent='Plik jest pusty.';return}
+  const h=aoa[0].map(norm),find=(...ks)=>h.findIndex(x=>ks.some(k=>x===k||x.startsWith(k)));
+  const ix={d:find('data'),p:find('punkt','lokacja'),c:find('miasto'),t:find('rodzaj'),s:find('status'),w:find('powod'),u:find('urzadzenie'),n:find('numer')};
+  const miss=[['d','Data'],['p','Punkt'],['c','Miasto'],['t','Rodzaj punktu'],['s','Status'],['w','Powód odmowy']].filter(([k])=>ix[k]<0).map(x=>x[1]);
+  if(miss.length){msg.className='msg err';msg.textContent='Brakuje kolumn: '+miss.join(', ')+'.';return}
+  const rows=[];let bad=0;aoa.slice(1).forEach((r,i)=>{const d=toDate(r[ix.d]),s=norm(r[ix.s]),st=s.startsWith('zreal')?'Z':s.startsWith('anul')?'A':s.startsWith('odm')?'O':null;
+    if(!d||!st||!String(r[ix.p]||'').trim()){bad++;return}
+    rows.push({id:ix.n>=0?String(r[ix.n]):'IMP-'+(i+1),d,m:d.slice(0,7),pkt:String(r[ix.p]).trim(),city:String(r[ix.c]||'').trim()||'Inne',typ:norm(r[ix.t]).includes('partner')?'partnerski':'własny',dev:ix.u>=0?String(r[ix.u]||''):'',st,pw:st==='O'?(String(r[ix.w]||'').trim()||'Bez podanego powodu'):''})});
+  if(!rows.length){msg.className='msg err';msg.textContent='Nie znalazłem żadnych poprawnych wierszy. Sprawdź format daty i wartości w kolumnie Status (Zrealizowane, Anulowane, Odmowa).';return}
+  const fms=new Set(rows.map(r=>r.m));R=R.filter(r=>!fms.has(r.m)).concat(rows).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);fm='all';
+  msg.textContent=`Wczytano ${nf(rows.length)} zgłoszeń z pliku ${name}. Zastąpione miesiące: ${[...fms].sort().map(mL).join(', ')}.${bad?` Pominięto ${bad} wierszy z błędami.`:''}`;renderImport()};
+const readFile=async f=>{const msg=$('#imsg');msg.className='msg';msg.textContent='Wczytuję '+f.name+'…';
+  try{if(/\.xlsx?$/i.test(f.name)){await loadX();const wb=window.XLSX.read(await f.arrayBuffer(),{cellDates:true});ingest(window.XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''}),f.name)}else ingest(parseCSV(await f.text()),f.name)}
+  catch(e){msg.className='msg err';msg.textContent='Nie udało się odczytać pliku. Sprawdź, czy to CSV albo Excel.'}};
+const csvCell=v=>/[;"\n]/.test(v)?'"'+String(v).replace(/"/g,'""')+'"':v;
+const sample=()=>{const last=months().slice(-1)[0],rows=R.filter(r=>r.m===last);const st={Z:'Zrealizowane',A:'Anulowane',O:'Odmowa'};
+  const t='﻿Numer;Data;Punkt;Miasto;Rodzaj punktu;Urządzenie;Status;Powód odmowy\r\n'+rows.map(r=>[r.id,r.d,r.pkt,r.city,r.typ,r.dev,st[r.st],r.pw].map(csvCell).join(';')).join('\r\n');save(`Zgloszenia_${last}.csv`,t)};
+const report=async()=>{try{await loadX()}catch(e){toast('Nie udało się wczytać modułu Excela. Sprawdź połączenie.');return}
+  const X=window.XLSX,wb=X.utils.book_new(),rows=sel(),per=fm==='all'?'wszystkie miesiące':mL(fm),tl=ft==='all'?'wszystkie punkty':ft==='własny'?'punkty własne':'punkty partnerskie';
+  const hd=['Lokacja','Miasto','Rodzaj','Zgłoszenia','Zrealizowane','Anulowane','Odmowy','Realizacja','Odsetek odmów','Utracony przychód'];
+  const pts=[...new Set(rows.map(r=>r.pkt))].map(p=>{const rr=rows.filter(r=>r.pkt===p),a=agg(rr);return[p,rr[0].city,rr[0].typ,a.base,a.z,a.an,a.o,a.rate,a.orate,Math.round(a.lost)]}).sort((a,b)=>a[1]<b[1]?-1:a[1]>b[1]?1:0);
+  const ws1=X.utils.aoa_to_sheet([['Raport sieci · '+per+' · '+tl],[],hd,...pts]);pts.forEach((_,i)=>{const r=i+4;ws1['H'+r].z='0.0%';ws1['I'+r].z='0.0%';ws1['J'+r].z='#,##0 "zł"'});ws1['!cols']=[{wch:22},{wch:12},{wch:11},...Array(7).fill({wch:14})];
+  X.utils.book_append_sheet(wb,ws1,'Lokacje');
+  const mrows=months().map(m=>{const a=agg(sel(m));return[mL(m),a.base,a.z,a.an,a.o,a.rate,avgOf(m),Math.round(a.lost)]});const ws2=X.utils.aoa_to_sheet([['Miesiąc','Zgłoszenia','Zrealizowane','Anulowane','Odmowy','Realizacja','Śr. wartość naprawy','Utracony przychód'],...mrows]);mrows.forEach((_,i)=>{ws2['F'+(i+2)].z='0.0%'});ws2['!cols']=Array(8).fill({wch:16});X.utils.book_append_sheet(wb,ws2,'Miesiące');
+  const rs={};rows.forEach(r=>{if(r.st==='O')rs[r.pw]=(rs[r.pw]||0)+1});X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet([['Powód odmowy','Liczba','W statystyce'],...Object.entries(rs).sort((a,b)=>b[1]-a[1]).map(([k,n])=>[k,n,EXC.has(k)?'nie':'tak'])]),'Powody odmów');
+  X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet([['Miasto','Zlecenia / mies.','Potrzebni technicy','Zatrudnieni','Różnica'],...staffData().map(x=>[x.c,Math.round(x.per),x.need,x.have,x.gap])]),'Obsada');
+  await save(`Raport_${fm==='all'?'wszystkie_miesiace':fm}.xlsx`,new Blob([X.write(wb,{bookType:'xlsx',type:'array'})]))};
+
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.v)show(t.dataset.v);
+  else if(t.dataset.t){ft=t.dataset.t;views[view]()}
+  else if(t.dataset.x!=null)report();
+  else if(t.id==='sample')sample();
+  else if(t.id==='reset'){reset();$('#imsg').textContent='';renderImport();toast('Przywrócono dane demo.')}});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.id==='o-bar-m'||t.id==='l-bar-m'){fm=t.value;views[view]()}
+  else if(t.dataset.avg){const v=parseFloat(t.value);if(v>=0){AVG[t.dataset.avg]=v;toast('Zapisano średnią wartość naprawy: '+mL(t.dataset.avg)+'.')}else t.value=avgOf(t.dataset.avg)}
+  else if(t.dataset.ex!=null){t.checked?EXC.add(t.dataset.ex):EXC.delete(t.dataset.ex)}
+  else if(t.dataset.h!=null){const v=parseInt(t.value,10);if(v>=0){HAVE[t.dataset.h]=v;renderStaff();const f=document.getElementById('h-'+t.dataset.h);if(f)f.focus()}}
+  else if(t.id==='norm'){const v=parseInt(t.value,10);if(v>=5){NORM=v;renderStaff()}else t.value=NORM}
+  else if(t.id==='file'&&t.files[0]){readFile(t.files[0]);t.value=''}});
+const dz=$('#drop');
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over')});
+dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
+dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');const f=e.dataTransfer.files[0];if(f)readFile(f)});
+show('przeglad');
+}
+</script>
+</body>
+</html>

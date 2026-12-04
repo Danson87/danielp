@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Silnik dostępności demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool at a rental counter: answer fast, show why
+   IDEA the yard board: every machine in a row, its bookings as blocks, the request as a window across them
+   PICTURE the decision ladder (model, substitute, class up, other branch) beside the yard board for the chosen branch
+   COLOUR graphite sidebar, white ground, hi-vis orange for the request and actions, green for the answer, grey bookings, red hatched service
+   TYPE Barlow Semi Condensed 700 titles (equipment-plate lettering) + Barlow
+   LAYOUT request form | answer, ladder, yard board; phone: form, answer, ladder, board scrolls sideways */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15171a);--pan:light-dark(#f5f5f3,#1e2124);--ink:light-dark(#1b1e22,#eceef0);--mute:light-dark(#5d646c,#a2aab3);--line:light-dark(#e2e3e0,#30353a);--side:light-dark(#24282d,#0f1113);--hv:light-dark(#d4520c,#ff7a2e);--hvbg:light-dark(#fff0e6,#3a2213);--ok:light-dark(#1f6b42,#7fd6a4);--okbg:light-dark(#e2f3e9,#163223);--bk:light-dark(#9aa1a8,#596169);--sv:light-dark(#b3261e,#ff8a7a);--we:light-dark(#f2f2ef,#1b1e21)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100%}
+.side{background:var(--side);color:#e1e4e7;padding:22px 14px;display:flex;flex-direction:column;gap:18px}
+.brand{display:flex;gap:10px;align-items:center;padding:0 6px}
+.brand b{display:block;font:700 20px/1.1 "Barlow Semi Condensed",Barlow,sans-serif;color:#fff}
+.brand span{display:block;font-size:13px;color:#ffb27f}
+.side h3{font-size:13px;color:#b5bcc3;margin:6px 6px 0;font-weight:600}
+.pre{display:grid;gap:6px}
+.pre button{background:#ffffff10;border:1px solid #ffffff1f;border-radius:8px;color:#eef0f2;text-align:left;padding:9px 11px;cursor:pointer;min-height:44px;font-size:15px;line-height:1.3}
+.pre button:hover{background:#ffffff1f}
+.pre small{display:block;color:#b5bcc3;font-size:13px}
+.demo{margin-top:auto;font-size:13px;color:#b5bcc3;border-top:1px solid #ffffff22;padding:14px 6px 0}
+main{padding:24px clamp(16px,3vw,34px) 56px}
+h1,h2{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:700;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(28px,3.2vw,38px);line-height:1.05;text-wrap:balance}
+h2{font-size:21px}
+.sub{color:var(--mute);margin:6px 0 0}
+.wrap{display:grid;grid-template-columns:300px minmax(0,1fr);gap:24px;align-items:start;margin-top:18px}
+form{border:1px solid var(--line);border-radius:14px;padding:6px 16px 16px;background:var(--pan);position:sticky;top:16px}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 5px}
+select,input[type=date]{width:100%;font-size:16px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 11px;min-height:44px}
+.dates{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 10px}
+input[type=date]{padding-inline:10px 8px}
+.chk{display:flex;gap:10px;align-items:center;min-height:40px;font-weight:500;margin:6px 0 0;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--hv)}
+.days{margin:12px 0 0;font-size:14px;color:var(--mute)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--hv);outline-offset:2px}
+.ans{border-radius:14px;padding:18px 20px;border:2px solid var(--ok);background:var(--okbg)}
+.ans.no{border-color:var(--sv);background:color-mix(in srgb,var(--sv) 10%,var(--bg))}
+.ans .k{font-size:14px;font-weight:700;color:var(--ok)}
+.ans.no .k{color:var(--sv)}
+.ans h2{font-size:clamp(22px,2.6vw,28px);margin:2px 0 6px;line-height:1.15}
+.ans .meta{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px}
+.ans .meta b{font-variant-numeric:tabular-nums}
+.btn{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 14px;min-height:44px;cursor:pointer;font-weight:700;white-space:nowrap}
+.btn.pri{background:var(--hv);border-color:var(--hv);color:#fff}
+.btn:hover{filter:brightness(1.05)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.ladder{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;counter-reset:s}
+.ladder li{border:1px solid var(--line);border-radius:12px;padding:12px;position:relative;background:var(--bg)}
+.ladder li::before{counter-increment:s;content:"Krok " counter(s);display:block;font-size:13px;color:var(--mute);font-weight:600}
+.ladder b{display:block;font-size:15px;line-height:1.25;margin:2px 0 6px}
+.ladder small{display:block;font-size:13px;color:var(--mute);line-height:1.35}
+.ladder .st{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:99px;margin-bottom:6px}
+.ladder .hit{border:2px solid var(--ok)}
+.st.y{background:var(--okbg);color:var(--ok)}
+.st.n{background:var(--pan);color:var(--sv)}
+.st.s{background:var(--pan);color:var(--mute)}
+.board{margin-top:24px}
+.bscroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.bgrid{min-width:720px}
+.brow{display:grid;grid-template-columns:200px minmax(0,1fr);border-bottom:1px solid var(--line)}
+.brow:last-child{border-bottom:0}
+.bl{padding:8px 10px;font-size:14px;line-height:1.25;border-right:1px solid var(--line);background:var(--bg);position:sticky;left:0;z-index:2}
+.bl small{display:block;color:var(--mute);font-size:13px}
+.bl .cls{font-size:13px;font-weight:700;color:var(--hv)}
+.tr{position:relative;min-height:48px}
+.dcol{position:absolute;top:0;bottom:0}
+.dcol.we{background:var(--we)}
+.hd .tr{min-height:40px}
+.hd .dcol{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;color:var(--mute);line-height:1.1}
+.hd .dcol b{color:var(--ink);font-size:14px}
+.win{position:absolute;top:0;bottom:0;border-left:2px solid var(--hv);border-right:2px solid var(--hv);background:color-mix(in srgb,var(--hv) 12%,transparent);z-index:1;pointer-events:none}
+.tod{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);opacity:.5;z-index:1}
+.bar{position:absolute;top:11px;height:26px;border-radius:5px;background:var(--bk);color:#fff;font-size:13px;line-height:26px;padding:0 7px;white-space:nowrap;overflow:hidden;z-index:1}
+.bar.sv{background:repeating-linear-gradient(135deg,var(--sv) 0 6px,color-mix(in srgb,var(--sv) 70%,var(--bg)) 6px 12px)}
+.bar.new{background:var(--hv)}
+.brow.pick .bl{box-shadow:inset 4px 0 var(--ok)}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin:8px 0}
+.leg i{display:inline-block;width:14px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.alts{display:grid;gap:8px;margin-top:10px}
+.alt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.alt small{display:block;color:var(--mute);font-size:13px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:10px;max-width:min(560px,calc(100% - 32px));font-size:14px;z-index:10}
+.toast[hidden]{display:none}
+@media(max-width:1100px){.ladder{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){
+.app{grid-template-columns:minmax(0,1fr)}
+.side{padding:14px 16px}
+.pre{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.demo{margin:0;border:0;padding:0}
+.wrap{grid-template-columns:minmax(0,1fr)}
+form{position:static}
+}
+@media(max-width:480px){.ladder{grid-template-columns:minmax(0,1fr)}.brow{grid-template-columns:130px minmax(0,1fr)}.bgrid{min-width:620px}}
+@media(prefers-reduced-motion:no-preference){.ans{animation:pop .3s ease}@keyframes pop{from{transform:translateY(4px);opacity:.5}to{transform:none;opacity:1}}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <svg width="36" height="34" viewBox="0 0 36 34" aria-hidden="true"><rect x="2" y="22" width="20" height="8" rx="4" fill="#ff7a2e"/><rect x="6" y="12" width="12" height="10" rx="2" fill="#ff7a2e"/><path d="M18 15l9-8 6 8" stroke="#ffb27f" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="26" r="2" fill="#24282d"/><circle cx="17" cy="26" r="2" fill="#24282d"/></svg>
+      <div><b>Dostępność sprzętu</b><span>Stalowy Kret · wypożyczalnia</span></div>
+    </div>
+    <h3>Gotowe przykłady</h3>
+    <div class="pre" id="pre"></div>
+    <div class="demo">Wersja demonstracyjna. Wypożyczalnia, oddziały, maszyny i marki są fikcyjne. Rezerwacje ustawiają się względem dzisiejszej daty.<a href="../portfolio.html" style="display:inline-block;margin-top:10px;color:inherit;font-weight:600">← Wróć do portfolio Daniela P.</a></div>
+  </aside>
+  <main>
+    <h1>Sprawdź, czy mamy sprzęt na ten termin</h1>
+    <p class="sub">Silnik szuka po kolei: zamówiony model, zamiennik tej samej klasy, klasa wyżej w cenie zamówionej, a na końcu inny oddział z transportem.</p>
+    <div class="wrap">
+      <form id="f" autocomplete="off">
+        <label for="fam">Rodzaj sprzętu</label><select id="fam"></select>
+        <label for="cls">Klasa</label><select id="cls"></select>
+        <label for="mdl">Model</label><select id="mdl"></select>
+        <label for="br">Oddział odbioru</label><select id="br"></select>
+        <div class="dates"><div><label for="d1">Od</label><input id="d1" type="date"></div><div><label for="d2">Do</label><input id="d2" type="date"></div></div>
+        <label class="chk" for="up"><input id="up" type="checkbox" checked>Dopuść klasę wyżej</label>
+        <label class="chk" for="oth"><input id="oth" type="checkbox" checked>Dopuść inne oddziały</label>
+        <p class="days" id="days"></p>
+      </form>
+      <div id="out"></div>
+    </div>
+  </main>
+</div>
+<div id="toast" class="toast" hidden role="status"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const DAY=['nd','pn','wt','śr','cz','pt','sb'];
+const t0=new Date();t0.setHours(12,0,0,0);
+const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d,12)};
+const add=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ds(d)};
+const T=ds(t0),off=n=>add(T,n);
+const diff=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const fd=s=>{const d=pd(s);return pad(d.getDate())+'.'+pad(d.getMonth()+1)};
+const fdw=s=>DAY[pd(s).getDay()]+' '+fd(s);
+const zl=n=>Math.round(n).toLocaleString('pl-PL')+' zł';
+const hm=h=>{const m=Math.round(h*60/10)*10;return(m>=60?Math.floor(m/60)+' h ':'')+(m%60?m%60+' min':'')};
+const FAM={mk:'Minikoparki',zg:'Zagęszczarki',pn:'Podnośniki',ag:'Agregaty prądotwórcze'};
+const CLS=[['MK15','mk','Minikoparka 1,5 t',290,['Krett K15','Terrano T1.6']],['MK25','mk','Minikoparka 2,5 t',390,['Krett K25','Terrano T2.6']],['MK35','mk','Minikoparka 3,5 t',480,['Krett K35']],
+['ZG90','zg','Zagęszczarka płytowa 90 kg',90,['Vibro P90']],['ZG160','zg','Zagęszczarka rewersyjna 160 kg',160,['Vibro R160','Dynamo DR16']],['ZG300','zg','Zagęszczarka rewersyjna 300 kg',230,['Vibro R300']],
+['PN10','pn','Podnośnik nożycowy 10 m',260,['Skylo S10']],['PN14','pn','Podnośnik nożycowy 14 m',340,['Skylo S14']],['PN18','pn','Podnośnik przegubowy 18 m',520,['Skylo A18']],
+['AG6','ag','Agregat 6 kVA',120,['Voltra 6']],['AG12','ag','Agregat 12 kVA',190,['Voltra 12','Mocar M12']],['AG20','ag','Agregat 20 kVA',280,['Voltra 20']]].map(([id,fam,name,price,models])=>({id,fam,name,price,models}));
+const CB=Object.fromEntries(CLS.map(c=>[c.id,c]));
+const up=id=>{const c=CB[id],fs=CLS.filter(x=>x.fam===c.fam),i=fs.indexOf(c);return fs[i+1]||null};
+const BR={KRK:'Kraków',KAT:'Katowice',TAR:'Tarnów',RZE:'Rzeszów',KIE:'Kielce'};
+const KM={'KRK-KAT':80,'KRK-TAR':85,'KRK-RZE':170,'KRK-KIE':120,'KAT-TAR':160,'KAT-RZE':250,'KAT-KIE':160,'TAR-RZE':85,'TAR-KIE':120,'RZE-KIE':160};
+const km=(a,b)=>a===b?0:KM[a+'-'+b]||KM[b+'-'+a];
+const TR_RATE=4.5,SPEED=62;
+const FLEET={KRK:[['MK15',0,1],['MK15',1,1],['MK25',0,2],['MK35',0,1],['ZG90',0,3],['ZG160',0,2],['ZG300',0,1],['PN10',0,2],['PN14',0,1],['PN18',0,1],['AG6',0,2],['AG12',0,1],['AG20',0,1]],
+KAT:[['MK15',0,1],['MK25',1,1],['ZG90',0,2],['ZG160',1,1],['PN10',0,1],['PN14',0,1],['AG6',0,2],['AG12',1,1]],
+TAR:[['MK15',1,1],['ZG90',0,2],['ZG160',0,1],['ZG160',1,1],['PN10',0,1],['AG6',0,1],['AG12',0,1]],
+RZE:[['MK15',0,1],['MK25',0,1],['ZG90',0,1],['ZG160',0,1],['PN10',0,1],['PN14',0,1],['AG12',0,1],['AG20',0,1]],
+KIE:[['MK15',1,1],['ZG90',0,2],['ZG300',0,1],['PN10',0,1],['AG6',0,1],['AG12',0,1],['AG12',1,1]]};
+const CUST=['Budimex-Sud','Dachy Kowal','Ogrody Zielak','Instal-Bud','Gmina Wola','Bruk-Tech','Domy Lipa','Elektro-Max','Drogi Mazur','Rem-Pol'];
+let U=[];
+const build=()=>{let s=42;const rnd=()=>(s=s*16807%2147483647)/2147483647;U=[];
+  Object.entries(FLEET).forEach(([b,list])=>{const cnt={};list.forEach(([c,mi,n])=>{for(let k=0;k<n;k++){cnt[c]=(cnt[c]||0)+1;const u={id:`${c}-${b}-${pad(cnt[c])}`,cls:c,model:CB[c].models[mi],br:b,res:[]};
+    let d=-12+Math.floor(rnd()*4);while(d<50){d+=Math.floor(rnd()*6);const len=1+Math.floor(rnd()*7);if(rnd()<.07)u.res.push({a:off(d),b:off(d+len-1),k:'sv',who:'Serwis'});else u.res.push({a:off(d),b:off(d+len-1),k:'rez',who:CUST[Math.floor(rnd()*CUST.length)]});d+=len+Math.floor(rnd()*3)}
+    U.push(u)}})});
+  const fix=(id,res)=>{const u=U.find(x=>x.id===id);if(u)u.res=res.map(([a,b,k,who])=>({a:off(a),b:off(b),k,who}))};
+  fix('MK15-KRK-01',[[-6,-2,'rez','Ogrody Zielak'],[1,7,'rez','Domy Lipa'],[10,14,'rez','Bruk-Tech']]);
+  fix('MK15-KRK-02',[[-3,0,'rez','Gmina Wola'],[2,6,'sv','Serwis'],[9,12,'rez','Instal-Bud']]);
+  fix('MK25-KRK-01',[[0,4,'rez','Drogi Mazur'],[8,13,'rez','Budimex-Sud']]);
+  fix('MK25-KRK-02',[[-5,-1,'rez','Rem-Pol'],[7,9,'rez','Dachy Kowal']]);
+  fix('ZG160-TAR-01',[[-4,-1,'rez','Bruk-Tech'],[4,6,'rez','Gmina Wola']]);
+  fix('PN18-KRK-01',[[-8,-3,'rez','Elektro-Max'],[13,18,'rez','Dachy Kowal']]);
+  fix('AG12-KIE-01',[[-2,6,'rez','Drogi Mazur']]);fix('AG12-KIE-02',[[-6,-1,'rez','Instal-Bud'],[9,12,'rez','Gmina Wola']]);
+  fix('PN14-KRK-01',[[3,10,'rez','Budimex-Sud']]);fix('PN14-KAT-01',[[4,11,'rez','Elektro-Max']]);fix('PN14-RZE-01',[[1,12,'rez','Rem-Pol']]);
+  fix('PN10-KAT-01',[[0,8,'rez','Instal-Bud']]);};
+build();
+const PRE=[['Minikoparka do ogrodu','Kraków, model zajęty',{c:'MK15',m:'Krett K15',b:'KRK',a:3,e:5}],['Zagęszczarka pod kostkę','Tarnów, model wolny',{c:'ZG160',m:'Vibro R160',b:'TAR',a:1,e:2}],['Podnośnik 18 m','Rzeszów, brak w oddziale',{c:'PN18',m:'',b:'RZE',a:5,e:9}],['Agregat na budowę','Kielce, wolny zamiennik',{c:'AG12',m:'Voltra 12',b:'KIE',a:2,e:4}],['Podnośnik 14 m','Katowice, brak wszędzie',{c:'PN14',m:'',b:'KAT',a:5,e:9}]];
+const st={c:'MK15',m:'Krett K15',b:'KRK',a:off(3),e:off(5),up:true,oth:true};
+const free=(u,a,b)=>!u.res.some(r=>r.a<=b&&r.b>=a);
+const find=q=>{const L=[],at=(br,fn)=>U.filter(u=>u.br===br&&fn(u)&&free(u,q.a,q.e));
+  const anyM=!q.m;
+  const s1=at(q.b,u=>u.cls===q.c&&(anyM||u.model===q.m));L.push({t:anyM?`${CB[q.c].name}, dowolny model`:`Zamówiony model ${q.m}`,d:`w oddziale ${BR[q.b]}`,u:s1,kind:'model'});
+  const s2=anyM?null:at(q.b,u=>u.cls===q.c&&u.model!==q.m);L.push({t:'Zamiennik tej samej klasy',d:anyM?'pominięty: model dowolny':CB[q.c].models.length<2?'brak innego modelu w tej klasie':'inny model, te same parametry',u:s2,kind:'sub',skip:anyM||CB[q.c].models.length<2});
+  const uc=up(q.c),s3=q.up&&uc?at(q.b,u=>u.cls===uc.id):null;L.push({t:uc?`Klasa wyżej: ${uc.name}`:'Klasa wyżej',d:!q.up?'wyłączone w filtrze':!uc?'to najwyższa klasa w tej grupie':'w cenie zamówionej klasy',u:s3,kind:'up',skip:!q.up||!uc});
+  const s4=q.oth?U.filter(u=>u.br!==q.b&&u.cls===q.c&&free(u,q.a,q.e)).sort((x,y)=>km(q.b,x.br)-km(q.b,y.br)):null;L.push({t:'Inny oddział z transportem',d:!q.oth?'wyłączone w filtrze':'najbliższy oddział, laweta '+TR_RATE.toLocaleString('pl-PL')+' zł/km',u:s4,kind:'br',skip:!q.oth});
+  const hit=L.findIndex(s=>s.u&&s.u.length);return{L,hit}};
+const nextFree=q=>{const len=diff(q.a,q.e);for(let k=1;k<=45;k++){const a=add(q.a,k),e=add(a,len),u=U.find(u=>u.br===q.b&&u.cls===q.c&&free(u,a,e));if(u)return{a,e,u}}return null};
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,4500)};
+const fill=()=>{
+  $('#fam').innerHTML=Object.entries(FAM).map(([k,v])=>`<option value="${k}"${CB[st.c].fam===k?' selected':''}>${v}</option>`).join('');
+  $('#cls').innerHTML=CLS.filter(c=>c.fam===CB[st.c].fam).map(c=>`<option value="${c.id}"${c.id===st.c?' selected':''}>${c.name}</option>`).join('');
+  $('#mdl').innerHTML=`<option value="">Dowolny model w klasie</option>`+CB[st.c].models.map(m=>`<option${m===st.m?' selected':''}>${m}</option>`).join('');
+  $('#br').innerHTML=Object.entries(BR).map(([k,v])=>`<option value="${k}"${k===st.b?' selected':''}>${v}</option>`).join('');
+  $('#d1').value=st.a;$('#d2').value=st.e;$('#up').checked=st.up;$('#oth').checked=st.oth};
+const run=()=>{
+  const n=diff(st.a,st.e)+1;$('#days').textContent=`Wynajem: ${n} ${n===1?'doba':n<5?'doby':'dób'} (${fdw(st.a)} – ${fdw(st.e)})`;
+  const {L,hit}=find(st),c=CB[st.c];let ans,pick=null,extra=0,tr=null;
+  if(hit>=0){pick=L[hit].u[0];const k=L[hit].kind;
+    if(k==='br'){const d=km(st.b,pick.br);tr={d,h:d/SPEED};extra=d*2*TR_RATE}
+    const head={model:`Tak, ${pick.model} jest wolny`,sub:`Zamiennik: ${pick.model}`,up:`Klasa wyżej w cenie: ${CB[pick.cls].name}`,br:`Z oddziału ${BR[pick.br]}: ${pick.model}`}[k];
+    const why={model:'Zamówiony sprzęt jest dostępny w wybranym oddziale.',sub:`${st.m} jest zajęty, ale w oddziale stoi inny model tej samej klasy.`,up:`W klasie ${c.name.toLowerCase()} nic nie jest wolne. Klient dostaje większą maszynę za cenę zamówionej klasy.`,br:`W oddziale ${BR[st.b]} nie ma wolnego sprzętu tej klasy. Najbliższy wolny egzemplarz jest w oddziale ${BR[pick.br]}.`}[k];
+    ans=`<div class="ans"><div class="k">Krok ${hit+1}: ${esc(L[hit].t)}</div><h2>${esc(head)}</h2><p style="margin:0 0 10px">${why}</p>
+    <div class="meta"><span>Egzemplarz: <b>${pick.id}</b></span><span>Wynajem: <b>${n} × ${zl(c.price)} = ${zl(n*c.price)}</b> netto</span>${tr?`<span>Transport: <b>${tr.d} km, ok. ${hm(tr.h)}, ${zl(extra)}</b> (w obie strony)</span>`:''}</div>
+    <div class="acts"><button class="btn pri" type="button" data-book="${pick.id}">Zarezerwuj ${pick.id}</button><span class="sub" style="margin:0">Razem: <b>${zl(n*c.price+extra)}</b> netto</span></div></div>`}
+  else{const nf=nextFree(st);ans=`<div class="ans no"><div class="k">Brak sprzętu w tym terminie</div><h2>Nie mamy wolnego sprzętu: ${esc(c.name.toLowerCase())}</h2><p style="margin:0">${nf?`Najbliższy wolny termin w oddziale ${BR[st.b]}: <b>${fdw(nf.a)} – ${fdw(nf.e)}</b> (${nf.u.id}).`:'W ciągu 45 dni nie znalazłem wolnego terminu tej samej długości.'}</p>${nf?`<div class="acts"><button class="btn pri" type="button" data-shift="${nf.a}|${nf.e}">Przesuń zapytanie na ten termin</button></div>`:''}</div>`}
+  const lad=`<ol class="ladder">${L.map((s,i)=>{const cls=i===hit?'hit':'';const tag=s.skip?'<span class="st s">pominięty</span>':i>hit&&hit>=0?'<span class="st s">niepotrzebny</span>':s.u&&s.u.length?`<span class="st y">wolne: ${s.u.length}</span>`:'<span class="st n">brak</span>';return `<li class="${cls}">${tag}<b>${esc(s.t)}</b><small>${esc(s.d)}</small></li>`}).join('')}</ol>`;
+  const rows=U.filter(u=>u.br===st.b&&(u.cls===st.c||(st.up&&up(st.c)&&u.cls===up(st.c).id)));if(pick&&!rows.includes(pick))rows.push(pick);
+  const alts=hit>=0?L.flatMap((s,i)=>(s.u||[]).map(u=>({u,i}))).filter(x=>x.u!==pick).slice(0,4):[];
+  $('#out').innerHTML=ans+lad+board(rows,pick)+(alts.length?`<h2 style="margin-top:24px">Inne wolne egzemplarze</h2><div class="alts">${alts.map(({u,i})=>`<div class="alt"><div><b>${u.id}</b> · ${esc(u.model)}<small>Krok ${i+1} · ${BR[u.br]}${u.br!==st.b?`, ${km(st.b,u.br)} km`:''}</small></div><button class="btn" type="button" data-book="${u.id}">Zarezerwuj</button></div>`).join('')}</div>`:'')};
+const board=(rows,pick)=>{
+  const a=add(st.a,-3)<T?add(st.a,-3):T,sDay=a<add(st.a,-6)?add(st.a,-6):a,len=Math.min(Math.max(diff(sDay,st.e)+8,14),35),eDay=add(sDay,len-1),W=100/len;
+  const x=d=>Math.max(0,Math.min(len,diff(sDay,d)))*W;
+  const cols=hd=>Array.from({length:len},(_,i)=>{const d=add(sDay,i),w=pd(d).getDay();return `<div class="dcol${w===0||w===6?' we':''}" style="left:${i*W}%;width:${W}%">${hd?`<span>${DAY[w]}</span><b>${pd(d).getDate()}</b>`:''}</div>`}).join('');
+  const win=`<div class="win" style="left:${x(st.a)}%;width:${x(add(st.e,1))-x(st.a)}%"></div>`,tod=T>=sDay&&T<=eDay?`<div class="tod" style="left:${x(T)+W/2}%"></div>`:'';
+  const r=rows.map(u=>`<div class="brow${u===pick?' pick':''}"><div class="bl"><span class="cls">${u.cls}${u.br!==st.b?' · '+BR[u.br]:''}</span> ${u.id.split('-').slice(1).join('-')}<small>${esc(u.model)}</small></div><div class="tr">${cols(false)}${win}${tod}${u.res.filter(z=>z.b>=sDay&&z.a<=eDay).map(z=>`<div class="bar ${z.k==='sv'?'sv':z.k==='new'?'new':''}" style="left:${x(z.a)}%;width:calc(${x(add(z.b,1))-x(z.a)}% - 3px)" title="${esc(z.who)}: ${fd(z.a)}–${fd(z.b)}">${esc(z.who)}</div>`).join('')}</div></div>`).join('');
+  return `<div class="board"><h2>Plac: ${BR[st.b]}</h2><div class="leg"><span><i style="background:var(--bk)"></i>Rezerwacja</span><span><i style="background:var(--sv)"></i>Serwis</span><span><i style="background:var(--hv)"></i>Twoja rezerwacja</span><span><i style="background:color-mix(in srgb,var(--hv) 25%,transparent);border:2px solid var(--hv)"></i>Zapytanie</span></div>
+  <div class="bscroll"><div class="bgrid"><div class="brow hd"><div class="bl"><b>Maszyna</b></div><div class="tr">${cols(true)}${win}</div></div>${r||'<div class="brow"><div class="bl">Brak maszyn tej klasy w oddziale</div><div class="tr"></div></div>'}</div></div></div>`};
+$('#pre').innerHTML=PRE.map(([t,s],i)=>`<button type="button" data-pre="${i}">${t}<small>${s}</small></button>`).join('');
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.pre!=null){const p=PRE[+t.dataset.pre][2];Object.assign(st,{c:p.c,m:p.m,b:p.b,a:off(p.a),e:off(p.e),up:true,oth:true});fill();run()}
+  else if(t.dataset.book){const u=U.find(x=>x.id===t.dataset.book);u.res.push({a:st.a,b:st.e,k:'new',who:'Nowa rezerwacja'});u.res.sort((x,y)=>x.a<y.a?-1:1);toast(`Zarezerwowano ${u.id} (${u.model}) na ${fd(st.a)}–${fd(st.e)}.`);run()}
+  else if(t.dataset.shift){const[a,b]=t.dataset.shift.split('|');st.a=a;st.e=b;fill();run()}});
+$('#f').addEventListener('change',e=>{const id=e.target.id;
+  if(id==='fam'){const c=CLS.find(x=>x.fam===e.target.value);st.c=c.id;st.m=''}
+  else if(id==='cls'){st.c=e.target.value;st.m=''}
+  else if(id==='mdl')st.m=e.target.value;
+  else if(id==='br')st.b=e.target.value;
+  else if(id==='d1'&&e.target.value){st.a=e.target.value;if(st.e<st.a)st.e=st.a}
+  else if(id==='d2'&&e.target.value){st.e=e.target.value<st.a?st.a:e.target.value}
+  else if(id==='up')st.up=e.target.checked;
+  else if(id==='oth')st.oth=e.target.checked;
+  fill();run()});
+$('#f').addEventListener('submit',e=>e.preventDefault());
+fill();run();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panel podwykonawców demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool for crews in the field and the office that pays them; plain, fast, thumb-friendly
+   IDEA the installer's job sheet: one order, its checklist, its settlement, passed between crew and office
+   PICTURE the open job sheet beside the crew's order list; the office sees a settlement queue and a chat feed
+   COLOUR cold navy sidebar, white ground, ice blue for planned work, warm orange for actions, green/red for accepted/returned
+   TYPE Manrope 800 titles + Manrope
+   LAYOUT sidebar | role bar, order list | job sheet; phone: list then sheet, office queue stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121821);--pan:light-dark(#f3f7fa,#1a222d);--ink:light-dark(#10202c,#e6eef5);--mute:light-dark(#566573,#9fb0bf);--line:light-dark(#dfe7ee,#2a3542);--side:light-dark(#0d2f3f,#08202c);--act:light-dark(#c2410c,#ef6c2f);--blue:light-dark(#1d5fa8,#8cbcff);--bluebg:light-dark(#e5eefa,#1a2a42);--amb:light-dark(#8a5a00,#f0b44c);--ambbg:light-dark(#fdf1d8,#3a2c10);--grn:light-dark(#1f6b42,#7fd6a4);--grnbg:light-dark(#e2f3e9,#163223);--red:light-dark(#b3261e,#ff8a7a);--redbg:light-dark(#fbe5e3,#3d1a17);--gry:light-dark(#4b5865,#b4c0cc);--grybg:light-dark(#eef2f5,#222c38)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100%}
+.side{background:var(--side);color:#d5e6ef;padding:22px 14px;display:flex;flex-direction:column;gap:22px}
+.brand{display:flex;gap:10px;align-items:center;padding:0 6px}
+.brand b{display:block;font-size:18px;color:#fff;line-height:1.2}
+.brand span{display:block;font-size:13px;color:#9fd8ee}
+.role{display:grid;gap:6px}
+.role p{margin:0 6px;font-size:13px;color:#9fc0d0}
+.role button{background:none;border:0;text-align:left;padding:10px 12px;border-radius:8px;cursor:pointer;color:#d5e6ef;min-height:44px}
+.role button:hover{background:#ffffff14}
+.role button.on{background:#ffffff24;color:#fff;font-weight:700}
+.role select{margin:4px 6px 0;width:calc(100% - 12px);background:#ffffff14;color:#fff;border:1px solid #ffffff30}
+.role select option{color:#10202c}
+.demo{margin-top:auto;font-size:13px;color:#9fc0d0;border-top:1px solid #ffffff22;padding:14px 6px 0}
+main{padding:24px clamp(16px,3vw,34px) 56px}
+h1{font-size:clamp(26px,3vw,34px);line-height:1.08;letter-spacing:-.02em;margin:0;font-weight:800;text-wrap:balance}
+h2{font-size:19px;margin:0;letter-spacing:-.01em;font-weight:800}
+h3{font-size:16px;margin:18px 0 8px;font-weight:700}
+.sub{color:var(--mute);margin:6px 0 0}
+.strip{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.strip button{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:8px 14px;min-height:42px;cursor:pointer;white-space:nowrap}
+.strip button.on{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.strip b{font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:22px;align-items:start}
+.list{display:grid;gap:8px}
+.oc{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg);text-align:left;cursor:pointer;width:100%;display:grid;gap:4px}
+.oc:hover{border-color:color-mix(in srgb,var(--ink) 30%,var(--line))}
+.oc.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.oc .r{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.oc b{font-size:15px}
+.oc small{color:var(--mute);font-size:13px}
+.tag{display:inline-block;font-size:13px;line-height:1.5;padding:1px 9px;border-radius:99px;font-weight:700;white-space:nowrap}
+.s-nowe{background:var(--bluebg);color:var(--blue)}
+.s-przyjete,.s-umowione{background:var(--grybg);color:var(--gry)}
+.s-realizacja,.s-wyslane{background:var(--ambbg);color:var(--amb)}
+.s-zakonczone,.s-brak{background:var(--grybg);color:var(--gry)}
+.s-zaakceptowane{background:var(--grnbg);color:var(--grn)}
+.s-poprawa,.s-odrzucone{background:var(--redbg);color:var(--red)}
+.sheet{border:1px solid var(--line);border-radius:14px;overflow:hidden;position:sticky;top:16px}
+.sh{background:var(--pan);padding:16px 18px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:flex-start}
+.sb{padding:4px 18px 18px}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 18px;margin:14px 0}
+.info span{display:block;font-size:13px;color:var(--mute)}
+.note{background:var(--pan);border-radius:10px;padding:10px 12px;font-size:15px;margin:10px 0}
+.hint{border:1px solid color-mix(in srgb,var(--blue) 40%,var(--line));background:var(--bluebg);border-radius:10px;padding:10px 12px;font-size:15px;margin:10px 0}
+.hint ul{margin:4px 0 0;padding-left:20px}
+.warn{border:1px solid color-mix(in srgb,var(--red) 40%,var(--line));background:var(--redbg);border-radius:10px;padding:10px 12px;font-size:15px;margin:10px 0}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.btn{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 14px;min-height:44px;cursor:pointer;font-weight:700;white-space:nowrap}
+.btn:hover{background:var(--pan)}
+.btn.pri{background:var(--act);border-color:var(--act);color:#fff}
+.btn.ok{background:var(--grn);border-color:var(--grn);color:var(--bg)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+input,select,textarea{font-size:16px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 11px;min-height:44px}
+textarea{width:100%;min-height:70px;resize:vertical}
+.chk{display:flex;gap:10px;align-items:center;min-height:42px;cursor:pointer}
+.chk input{width:22px;height:22px;min-height:0;accent-color:var(--act)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 18px}
+.form label.f{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
+.form input[type=number]{width:120px;text-align:right}
+.calc{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
+.calc td{padding:7px 4px;border-bottom:1px solid var(--line)}
+.calc td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.calc tr.tot td{font-weight:800;font-size:18px;border-bottom:0;border-top:2px solid var(--ink)}
+.calc small{color:var(--mute)}
+.prog{display:flex;gap:4px;margin-top:12px}
+.prog i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.prog i.d{background:var(--blue)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:18px 0 22px}
+.kpi{background:var(--bg);padding:14px 16px}
+.kpi span{display:block;font-size:14px;color:var(--mute)}
+.kpi b{display:block;font-size:clamp(26px,3vw,34px);font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+.q{display:grid;gap:12px}
+.qi{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.qi .r{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center}
+.qi .amt{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.feed{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.feed header{background:#4b53bc;color:#fff;padding:10px 14px;font-weight:700;font-size:15px}
+.feed ul{list-style:none;margin:0;padding:6px 14px 12px;display:grid;gap:10px;max-height:520px;overflow:auto}
+.feed li{font-size:14px;border-bottom:1px solid var(--line);padding:8px 0}
+.feed li small{display:block;color:var(--mute);font-size:13px}
+.otwo{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:start}
+.scroll{overflow-x:auto}
+table.t{border-collapse:collapse;width:100%;font-size:15px}
+.t th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:8px;border-bottom:1px solid var(--line)}
+.t td{padding:8px;border-bottom:1px solid var(--line)}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.empty{color:var(--mute);padding:20px;text-align:center;border:1px dashed var(--line);border-radius:12px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:10px;max-width:min(560px,calc(100% - 32px));font-size:14px;z-index:10}
+.toast[hidden]{display:none}
+@media(max-width:1000px){.otwo{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){
+.app{grid-template-columns:minmax(0,1fr)}
+.side{flex-direction:row;flex-wrap:wrap;align-items:center;padding:12px 16px;gap:10px 16px}
+.role{grid-auto-flow:column;align-items:center;gap:4px}
+.role p{display:none}
+.role select{margin:0;width:auto}
+.demo{margin:0;border:0;padding:0;width:100%}
+.two{grid-template-columns:minmax(0,1fr)}
+.sheet{position:static}
+}
+@media(prefers-reduced-motion:no-preference){.sheet{animation:in .25s ease}@keyframes in{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="3" y="7" width="28" height="14" rx="4" fill="#9fd8ee"/><rect x="7" y="15" width="20" height="2.4" rx="1.2" fill="#0d2f3f"/><path d="M10 25c1.5 2 1.5 3.5 0 5M17 25c1.5 2 1.5 3.5 0 5M24 25c1.5 2 1.5 3.5 0 5" stroke="#9fd8ee" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      <div><b>Panel montaży</b><span>Chłodna Głowa · klimatyzacja</span></div>
+    </div>
+    <div class="role" role="group" aria-label="Widok">
+      <p>Zalogowany jako</p>
+      <button type="button" data-role="ekipa" class="on">Podwykonawca</button>
+      <button type="button" data-role="biuro">Biuro</button>
+      <select id="crew" aria-label="Ekipa"></select>
+    </div>
+    <div class="demo">Wersja demonstracyjna. Firma, ekipy, klienci i adresy są fikcyjne. Przełączaj widok, żeby zobaczyć obie strony procesu.<a href="../portfolio.html" style="display:inline-block;margin-top:10px;color:inherit;font-weight:600">← Wróć do portfolio Daniela P.</a></div>
+  </aside>
+  <main id="main"></main>
+</div>
+<div id="toast" class="toast" hidden role="status"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const DAY=['nd','pn','wt','śr','cz','pt','sb'];
+const base=new Date();base.setHours(12,0,0,0);
+const plu=(n,a,b,c)=>n===1?a:(n%10>=2&&n%10<=4&&(n%100<12||n%100>14))?b:c;
+const dOff=o=>{const d=new Date(base);d.setDate(d.getDate()+o);const w=d.getDay();if(w===0||w===6)d.setDate(d.getDate()+(o<0?(w===0?-2:-1):(w===0?1:2)));return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const fdt=s=>{if(!s)return'—';const[y,m,d]=s.split('-').map(Number);const x=new Date(y,m-1,d);return DAY[x.getDay()]+' '+pad(d)+'.'+pad(m)};
+const zl=n=>n.toLocaleString('pl-PL',{minimumFractionDigits:2,maximumFractionDigits:2})+' zł';
+const now=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+const CREWS=['Ekipa Nowak','Ekipa Kowalczyk','Termo-Serwis Pawlak'];
+const TYPES={s35:['Split do 3,5 kW',650],s57:['Split 5–7 kW',820],multi:['Multi-split, 2 jedn. wewn.',1250],pc:['Pompa ciepła powietrze-woda',2400],prz:['Przegląd serwisowy',180]};
+const EXTRA={m:['Dodatkowy metr instalacji',90,'m'],pompka:['Pompka skroplin',150,'szt.'],konsola:['Konsola lub stelaż',120,'szt.'],przepust:['Przepust przez ścianę ponad 40 cm',80,'szt.']};
+const KM_FREE=30,KM_RATE=1.9,OT=.2;
+const CHECK=['Próba szczelności azotem','Próżnia i test podciśnienia','Uruchomienie i pomiar temperatur','Zdjęcia jednostek i tabliczek znamionowych','Podpis klienta na protokole'];
+const ST={nowe:'Nowe',przyjete:'Przyjęte',umowione:'Umówione',realizacja:'W realizacji',zakonczone:'Zakończone',odrzucone:'Odrzucone'};
+const RS={brak:'Do rozliczenia',wyslane:'Czeka na akceptację',zaakceptowane:'Rozliczone',poprawa:'Do poprawy'};
+const ADDON=['Osłona jednostki zewnętrznej','Sterowanie Wi‑Fi z aplikacji','Przegląd po 12 miesiącach w cenie promocyjnej'];
+const SEED=[
+['ZM-2041','Ekipa Nowak','Anna K.','Kraków','ul. Lipowa 14',8,'s35',-6,'zakonczone','zaakceptowane',{m:2},false,'Montaż w sypialni, jednostka zewnętrzna na balkonie.'],
+['ZM-2043','Ekipa Nowak','Biuro Rachunkowe Suma','Wieliczka','ul. Kopalniana 3',16,'multi',-4,'zakonczone','wyslane',{m:4,pompka:1},false,'Dwa pokoje biurowe, prace po 16:00.',true],
+['ZM-2047','Ekipa Nowak','Tomasz W.','Niepołomice','ul. Zamkowa 22',28,'s57',-2,'zakonczone','brak',{},false,'Salon z antresolą, skropliny do kanalizacji.'],
+['ZM-2050','Ekipa Nowak','Pensjonat Zielone Wzgórze','Myślenice','ul. Słoneczna 9',34,'pc',-1,'zakonczone','poprawa',{m:3,konsola:1},false,'Wymiana starego kotła na pompę ciepła.',false,'Brak zdjęcia tabliczki jednostki wewnętrznej. Odległość według mapy to 41 km, a nie 34 km. Popraw i wyślij ponownie.'],
+['ZM-2052','Ekipa Nowak','Ewa M.','Kraków','os. Złotego Wieku 41',6,'s35',1,'umowione','brak',{},false,'Klientka prosi o telefon 30 minut przed przyjazdem.'],
+['ZM-2055','Ekipa Nowak','Sklep rowerowy Szprycha','Kraków','ul. Długa 50',11,'s57',null,'przyjete','brak',{},true,'Lokal usługowy, montaż poza godzinami otwarcia.'],
+['ZM-2058','Ekipa Nowak','Marek P.','Skawina','ul. Polna 7',21,'s35',null,'nowe','brak',{},false,'Mieszkanie na 4 piętrze bez windy.'],
+['ZM-2059','Ekipa Nowak','Gabinet fizjoterapii Ruch','Kraków','ul. Grzegórzecka 77',9,'multi',null,'nowe','brak',{},true,'Dwa gabinety zabiegowe, klient pyta o cichą pracę w nocy.'],
+['ZM-2044','Ekipa Kowalczyk','Kawiarnia Pod Zegarem','Kraków','ul. Karmelicka 12',7,'s57',-3,'zakonczone','wyslane',{m:5,przepust:1},true,'Gruby mur, dłuższa trasa instalacji.'],
+['ZM-2046','Termo-Serwis Pawlak','Dom jednorodzinny, Jan S.','Bochnia','ul. Brzozowa 5',46,'pc',-3,'zakonczone','wyslane',{m:2,konsola:1},false,'Pompa ciepła z buforem.'],
+['ZM-2048','Ekipa Kowalczyk','Hanna L.','Kraków','ul. Wielicka 120',10,'s35',0,'realizacja','brak',{},false,'Montaż w pokoju dziecka.'],
+['ZM-2051','Termo-Serwis Pawlak','Przedszkole Wesoła Chmurka','Wieliczka','ul. Szkolna 4',17,'prz',-5,'zakonczone','zaakceptowane',{},false,'Przegląd 4 jednostek.'],
+['ZM-2053','Ekipa Kowalczyk','Piotr R.','Zielonki','ul. Ogrodowa 2',13,'s35',2,'umowione','brak',{},false,''],
+['ZM-2056','Termo-Serwis Pawlak','Restauracja Smaki Doliny','Dobczyce','ul. Rynek 3',33,'s57',3,'umowione','brak',{},true,'Zaplecze kuchenne, wysoka temperatura otoczenia.']
+];
+let O,FEED,role='ekipa',crew='Ekipa Nowak',grp='todo',sel=null;
+const reset=()=>{O=SEED.map(([id,ekipa,client,city,street,km,type,off,st,rs,extra,addon,note,ot,comment])=>({id,ekipa,client,city,street,km,type,date:off==null?'':dOff(off),st,rs,extra:{m:0,pompka:0,konsola:0,przepust:0,...extra},ot:!!ot,addon,note,comment:comment||'',check:st==='zakonczone'?CHECK.map(()=>true):CHECK.map((_,i)=>st==='realizacja'&&i<2),kmS:km,sent:rs==='wyslane'?dOff(-1):''}));
+  FEED=[{t:'wczoraj 17:42',who:'Ekipa Nowak',txt:'Wysłano rozliczenie ZM-2043 (Biuro Rachunkowe Suma) do akceptacji.'},{t:'wczoraj 18:05',who:'Ekipa Kowalczyk',txt:'Wysłano rozliczenie ZM-2044 (Kawiarnia Pod Zegarem) do akceptacji.'},{t:'dziś 08:12',who:'Biuro',txt:'ZM-2050 cofnięto do poprawy: brak zdjęcia tabliczki, sprawdzić odległość.'},{t:'dziś 08:40',who:'Termo-Serwis Pawlak',txt:'Wysłano rozliczenie ZM-2046 (Dom jednorodzinny, Jan S.) do akceptacji.'}]};
+reset();
+const calc=o=>{const[tn,tb]=TYPES[o.type];const L=[[tn,tb]];Object.entries(EXTRA).forEach(([k,[n,r,u]])=>{const q=o.extra[k]||0;if(q>0)L.push([`${n}: ${q} ${u} × ${r} zł`,q*r])});
+  const kmx=Math.max(0,(o.kmS||0)-KM_FREE);if(kmx>0)L.push([`Dojazd poza strefą: (${o.kmS} − ${KM_FREE} km) × 2 × ${KM_RATE.toLocaleString('pl-PL')} zł`,Math.round(kmx*2*KM_RATE*100)/100]);
+  if(o.ot)L.push(['Praca poza godzinami: +20% stawki montażu',Math.round(tb*OT*100)/100]);return{L,sum:L.reduce((s,x)=>s+x[1],0)}};
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,4500)};
+const post=(who,txt)=>{FEED.push({t:'dziś '+now(),who,txt})};
+const group=o=>o.st==='odrzucone'?'done':o.st!=='zakonczone'?'todo':(o.rs==='brak'||o.rs==='poprawa')?'rozl':'done';
+const tagSt=o=>o.st==='zakonczone'?`<span class="tag s-${o.rs}">${RS[o.rs]}</span>`:`<span class="tag s-${o.st}">${ST[o.st]}</span>`;
+
+const ekipa=()=>{
+  const mine=O.filter(o=>o.ekipa===crew),cnt=g=>mine.filter(o=>group(o)===g).length;
+  const paid=mine.filter(o=>o.rs==='zaakceptowane').reduce((s,o)=>s+calc(o).sum,0),wait=mine.filter(o=>o.rs==='wyslane').reduce((s,o)=>s+calc(o).sum,0);
+  const list=mine.filter(o=>grp==='all'||group(o)===grp).sort((a,b)=>(a.date||'9')<(b.date||'9')?-1:1);
+  if(!list.find(o=>o.id===sel))sel=list[0]?list[0].id:null;
+  const pop=mine.filter(o=>o.rs==='poprawa').length;
+  $('#main').innerHTML=`<h1>${esc(crew)}: ${cnt('todo')} ${plu(cnt('todo'),'zlecenie','zlecenia','zleceń')} do zrobienia${cnt('rozl')?`, ${cnt('rozl')} do rozliczenia`:''}</h1>
+  <p class="sub">Rozliczone: ${zl(paid)} · czeka na akceptację: ${zl(wait)}${pop?` · <b style="color:var(--red)">${pop} do poprawy</b>`:''}</p>
+  <div class="strip" role="group" aria-label="Filtr zleceń">${[['todo','Do zrobienia'],['rozl','Do rozliczenia'],['done','Wysłane i rozliczone'],['all','Wszystkie']].map(([k,l])=>`<button type="button" data-g="${k}" class="${grp===k?'on':''}">${l} <b>${k==='all'?mine.length:cnt(k)}</b></button>`).join('')}</div>
+  <div class="two"><div class="list">${list.map(o=>`<button type="button" class="oc${o.id===sel?' on':''}" data-o="${o.id}"><span class="r"><b>${esc(o.client)}</b>${tagSt(o)}</span><small>${o.id} · ${esc(o.city)} · ${TYPES[o.type][0]}</small><small>Termin: ${o.date?fdt(o.date):'do ustalenia'}${o.addon?' · możliwe dodatki':''}</small></button>`).join('')||'<div class="empty">Brak zleceń w tej grupie.</div>'}</div>
+  <div>${sel?sheet(O.find(o=>o.id===sel)):'<div class="empty">Wybierz zlecenie z listy.</div>'}</div></div>`};
+
+const steps=['nowe','przyjete','umowione','realizacja','zakonczone'];
+const sheet=o=>{const si=steps.indexOf(o.st),c=calc(o),edit=o.st==='zakonczone'&&(o.rs==='brak'||o.rs==='poprawa');
+  let act='';
+  if(o.st==='nowe')act=`<div class="acts"><button class="btn pri" type="button" data-a="accept">Przyjmij zlecenie</button><button class="btn" type="button" data-a="reject">Odrzuć</button></div><div id="rej" hidden><label class="f" for="rej-t" style="display:block;font-weight:600;margin:12px 0 4px">Powód odrzucenia</label><textarea id="rej-t" placeholder="np. brak wolnego terminu w tym tygodniu"></textarea><div class="acts"><button class="btn" type="button" data-a="reject-ok">Potwierdź odrzucenie</button></div></div>`;
+  else if(o.st==='przyjete')act=`<div class="acts"><label for="dt" style="font-weight:600">Termin montażu</label><input id="dt" type="date" value="${dOff(2)}"><button class="btn pri" type="button" data-a="plan">Umów termin</button></div>`;
+  else if(o.st==='umowione')act=`<div class="acts"><button class="btn pri" type="button" data-a="start">Rozpocznij montaż</button><button class="btn" type="button" data-a="unplan">Zmień termin</button></div>`;
+  else if(o.st==='realizacja'){const done=o.check.every(Boolean);act=`<h3>Protokół montażu</h3>${CHECK.map((t,i)=>`<label class="chk" for="ck-${i}"><input type="checkbox" id="ck-${i}" data-ck="${i}"${o.check[i]?' checked':''}>${t}</label>`).join('')}<div class="acts"><button class="btn pri" type="button" data-a="finish"${done?'':' disabled'}>Zakończ montaż</button>${done?'':`<small class="sub">Zostało ${o.check.filter(x=>!x).length} z ${CHECK.length} punktów protokołu.</small>`}</div>`}
+  else if(o.st==='zakonczone'){
+    act=`<h3>Rozliczenie</h3>${o.rs==='poprawa'?`<div class="warn"><b>Biuro cofnęło do poprawy:</b> ${esc(o.comment)}</div>`:''}
+    ${edit?`<div class="form">${Object.entries(EXTRA).map(([k,[n,r,u]])=>`<div><label class="f" for="ex-${k}">${n} (${u})</label><input id="ex-${k}" type="number" min="0" max="${k==='m'?60:9}" step="1" data-ex="${k}" value="${o.extra[k]}"></div>`).join('')}<div><label class="f" for="km">Odległość od bazy (km)</label><input id="km" type="number" min="0" max="400" step="1" data-km value="${o.kmS}"></div></div><label class="chk" for="ot" style="margin-top:8px"><input type="checkbox" id="ot" data-ot${o.ot?' checked':''}>Praca poza godzinami (wieczór, weekend)</label>`:''}
+    <table class="calc">${c.L.map(([n,v])=>`<tr><td>${esc(n)}</td><td>${zl(v)}</td></tr>`).join('')}<tr class="tot"><td>Razem netto</td><td>${zl(c.sum)}</td></tr></table>
+    ${edit?`<div class="acts"><button class="btn pri" type="button" data-a="send">${o.rs==='poprawa'?'Wyślij poprawione rozliczenie':'Wyślij do akceptacji'}</button><small class="sub">Biuro dostanie powiadomienie na Teams.</small></div>`:`<p class="sub">${o.rs==='wyslane'?'Wysłane do biura, czeka na akceptację.':'Zaakceptowane przez biuro. Kwota trafi do zestawienia wypłat za ten miesiąc.'}</p>`}`}
+  else act=`<p class="sub">Zlecenie odrzucone: ${esc(o.comment)}</p>`;
+  return `<article class="sheet" aria-label="Zlecenie ${o.id}"><div class="sh"><div><small class="sub" style="margin:0">${o.id} · ${esc(o.ekipa)}</small><h2>${esc(o.client)}</h2></div>${tagSt(o)}</div><div class="sb">
+  <div class="prog" aria-hidden="true">${steps.map((s,i)=>`<i class="${i<=si?'d':''}"></i>`).join('')}</div>
+  <div class="info"><div><span>Adres</span>${esc(o.street)}, ${esc(o.city)}</div><div><span>Termin</span>${o.date?fdt(o.date):'do ustalenia'}</div><div><span>Urządzenie</span>${TYPES[o.type][0]}</div><div><span>Od bazy</span>${o.km} km</div></div>
+  ${o.note?`<div class="note">${esc(o.note)}</div>`:''}
+  ${o.addon&&o.st!=='zakonczone'?`<div class="hint"><b>Zaproponuj klientowi dodatki</b> (klient firmowy, pakiet rozszerzony):<ul>${ADDON.map(a=>`<li>${a}</li>`).join('')}</ul></div>`:''}
+  ${act}</div></article>`};
+
+const biuro=()=>{
+  const q=O.filter(o=>o.rs==='wyslane'),open=O.filter(o=>group(o)==='todo').length,pop=O.filter(o=>o.rs==='poprawa').length,mon=O.filter(o=>o.rs==='zaakceptowane').reduce((s,o)=>s+calc(o).sum,0);
+  $('#main').innerHTML=`<h1>${q.length?`${q.length} ${plu(q.length,'rozliczenie czeka','rozliczenia czekają','rozliczeń czeka')} na akceptację`:'Wszystkie rozliczenia sprawdzone'}</h1><p class="sub">Sprawdź pozycje i zatwierdź albo cofnij do poprawy z komentarzem. Ekipa od razu widzi decyzję w swoim panelu.</p>
+  <div class="kpis"><div class="kpi"><span>Do akceptacji</span><b>${zl(q.reduce((s,o)=>s+calc(o).sum,0))}</b></div><div class="kpi"><span>Zaakceptowane w tym miesiącu</span><b>${zl(mon)}</b></div><div class="kpi"><span>Otwarte zlecenia</span><b>${open}</b></div><div class="kpi"><span>Cofnięte do poprawy</span><b>${pop}</b></div></div>
+  <div class="otwo"><div><h2 style="margin-bottom:10px">Kolejka akceptacji</h2><div class="q">${q.map(o=>{const c=calc(o);return `<div class="qi"><div class="r"><div><b>${esc(o.client)}</b><br><small class="sub">${o.id} · ${esc(o.ekipa)} · ${TYPES[o.type][0]} · montaż ${fdt(o.date)}</small></div><span class="amt">${zl(c.sum)}</span></div>
+    <table class="calc">${c.L.map(([n,v])=>`<tr><td>${esc(n)}</td><td>${zl(v)}</td></tr>`).join('')}</table>
+    <div class="acts"><button class="btn ok" type="button" data-ok="${o.id}">Zatwierdź</button><button class="btn" type="button" data-ret="${o.id}">Cofnij do poprawy</button></div>
+    <div id="ret-${o.id}" hidden><label for="rt-${o.id}" style="display:block;font-weight:600;margin:12px 0 4px">Co trzeba poprawić?</label><textarea id="rt-${o.id}"></textarea><div class="acts"><button class="btn" type="button" data-retok="${o.id}">Wyślij do ekipy</button></div></div></div>`}).join('')||'<div class="empty">Kolejka jest pusta. Przełącz się na podwykonawcę i wyślij rozliczenie, żeby zobaczyć, jak tu trafia.</div>'}</div>
+  <h2 style="margin:26px 0 8px">Ekipy</h2><div class="scroll"><table class="t"><thead><tr><th>Ekipa</th><th class="num">Do zrobienia</th><th class="num">Do rozliczenia</th><th class="num">Czeka</th><th class="num">Rozliczone</th></tr></thead><tbody>${CREWS.map(cn=>{const m=O.filter(o=>o.ekipa===cn);return `<tr><td>${cn}</td><td class="num">${m.filter(o=>group(o)==='todo').length}</td><td class="num">${m.filter(o=>group(o)==='rozl').length}</td><td class="num">${zl(m.filter(o=>o.rs==='wyslane').reduce((s,o)=>s+calc(o).sum,0))}</td><td class="num">${zl(m.filter(o=>o.rs==='zaakceptowane').reduce((s,o)=>s+calc(o).sum,0))}</td></tr>`}).join('')}</tbody></table></div></div>
+  <aside class="feed" aria-label="Kanał Teams"><header>Teams · Rozliczenia montaży</header><ul>${FEED.slice().reverse().map(f=>`<li><small>${esc(f.who)} · ${esc(f.t)}</small>${esc(f.txt)}</li>`).join('')}</ul><p class="sub" style="margin:0;padding:0 14px 12px;font-size:13px">W demo wiadomości są symulowane. W prawdziwej wersji trafiają na kanał Teams przez webhook.</p></aside></div>`};
+
+const render=()=>{document.querySelectorAll('[data-role]').forEach(b=>b.classList.toggle('on',b.dataset.role===role));$('#crew').hidden=role!=='ekipa';(role==='ekipa'?ekipa:biuro)()};
+$('#crew').innerHTML=CREWS.map(c=>`<option${c===crew?' selected':''}>${c}</option>`).join('');
+const cur=()=>O.find(o=>o.id===sel);
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const o=cur();
+  if(t.dataset.role){role=t.dataset.role;render()}
+  else if(t.dataset.g){grp=t.dataset.g;sel=null;render()}
+  else if(t.dataset.o){sel=t.dataset.o;render();if(innerWidth<860)document.querySelector('.sheet')?.scrollIntoView({behavior:'smooth',block:'start'})}
+  else if(t.dataset.a==='accept'){o.st='przyjete';post(crew,`Przyjęto zlecenie ${o.id} (${o.client}).`);toast('Zlecenie przyjęte. Umów termin z klientem.');render()}
+  else if(t.dataset.a==='reject'){$('#rej').hidden=false;$('#rej-t').focus()}
+  else if(t.dataset.a==='reject-ok'){const r=$('#rej-t').value.trim();if(!r){$('#rej-t').focus();toast('Podaj powód odrzucenia.');return}o.st='odrzucone';o.comment=r;post(crew,`Odrzucono zlecenie ${o.id}: ${r}`);toast('Zlecenie odrzucone. Biuro dostało powiadomienie.');render()}
+  else if(t.dataset.a==='plan'){const d=$('#dt').value;if(!d){toast('Wybierz datę.');return}o.date=d;o.st='umowione';post(crew,`Umówiono montaż ${o.id} na ${fdt(d)}.`);toast('Termin zapisany: '+fdt(d)+'.');render()}
+  else if(t.dataset.a==='unplan'){o.st='przyjete';render()}
+  else if(t.dataset.a==='start'){o.st='realizacja';render()}
+  else if(t.dataset.a==='finish'){o.st='zakonczone';o.rs='brak';grp='rozl';toast('Montaż zakończony. Uzupełnij rozliczenie.');render()}
+  else if(t.dataset.a==='send'){const was=o.rs==='poprawa';o.rs='wyslane';o.comment='';post(crew,`${was?'Poprawiono i wysłano ponownie':'Wysłano'} rozliczenie ${o.id} (${o.client}) na ${zl(calc(o).sum)}.`);toast('Wysłano do akceptacji. Biuro dostało powiadomienie na Teams (symulacja).');render()}
+  else if(t.dataset.ok){const x=O.find(y=>y.id===t.dataset.ok);x.rs='zaakceptowane';post('Biuro',`Zatwierdzono rozliczenie ${x.id} (${x.ekipa}) na ${zl(calc(x).sum)}.`);toast('Rozliczenie zatwierdzone.');render()}
+  else if(t.dataset.ret){const b=$('#ret-'+t.dataset.ret);b.hidden=false;$('#rt-'+t.dataset.ret).focus()}
+  else if(t.dataset.retok){const id=t.dataset.retok,x=O.find(y=>y.id===id),c=$('#rt-'+id).value.trim();if(!c){toast('Napisz, co trzeba poprawić.');$('#rt-'+id).focus();return}x.rs='poprawa';x.comment=c;post('Biuro',`${x.id} cofnięto do poprawy: ${c}`);toast('Cofnięto do poprawy. Ekipa zobaczy komentarz.');render()}
+});
+document.addEventListener('change',e=>{const t=e.target,o=cur();
+  if(t.id==='crew'){crew=t.value;sel=null;grp='todo';render();return}
+  if(!o)return;
+  if(t.dataset.ck!=null){o.check[+t.dataset.ck]=t.checked;render();const f=document.getElementById('ck-'+t.dataset.ck);if(f)f.focus()}
+  else if(t.dataset.ex){const v=parseInt(t.value,10);o.extra[t.dataset.ex]=v>=0?v:0;render();const f=document.getElementById('ex-'+t.dataset.ex);if(f)f.focus()}
+  else if(t.dataset.km!=null){const v=parseInt(t.value,10);o.kmS=v>=0?v:0;render();const f=$('#km');if(f)f.focus()}
+  else if(t.dataset.ot!=null){o.ot=t.checked;render();$('#ot')?.focus()}
+});
+render();
+}
+</script>
+</body>
+</html>

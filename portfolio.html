@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portfolio – Daniel P.</title>
+<meta name="description" content="Działające dema aplikacji na fikcyjnych danych.">
+<link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap nav">
+  <a class="logo" href="index.html" aria-label="Daniel P., strona główna"><svg class="mark" viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="38" fill="#d63b22"/><text x="38" y="49" text-anchor="middle" font-family="Archivo,system-ui,sans-serif" font-weight="800" font-size="31" fill="#fff" style="font-stretch:112%">DP</text></svg>Daniel P.</a>
+  <nav aria-label="Zakładki"><a href="index.html">Start</a><a href="o-mnie.html">O mnie</a><a href="uslugi.html">Usługi</a><a href="portfolio.html">Portfolio</a><a href="wideo.html">Wideo</a><a href="kontakt.html">Kontakt</a></nav>
+  <a class="btn pri" href="kontakt.html">Napisz do mnie</a>
+</div></header>
+<main>
+
+<div class="wrap phead">
+  <span class="kick">Portfolio</span>
+  <h1>Działające wersje demonstracyjne</h1>
+  <p class="lead">Każde demo powstało na podstawie narzędzia, które zbudowałem i z którego korzystam w codziennej pracy. Kliknij i sprawdź, jak działa.</p>
+</div>
+<section style="padding-top:10px"><div class="wrap">
+  <div class="proj">
+    <article class="card"><a class="shot" href="demo/cenniki.html" aria-label="Otwórz demo generatora cenników"><img src="img/cenniki.jpg" alt="Widok cennika klienta z osią wersji i tabelą cen" loading="lazy"></a>
+      <div class="body"><div class="tags"><span>Python</span><span>Excel</span><span>PDF</span></div>
+      <h3>Generator cenników B2B</h3>
+      <p><b>Problem:</b> cenniki klientów w osobnych plikach i ręczne poprawki po każdej negocjacji.</p>
+      <p><b>Rozwiązanie:</b> cenniki z wersjami i datą obowiązywania, PDF i Excel jednym kliknięciem, zbiorcza tablica cen na dowolny dzień.</p>
+      <a class="go" href="demo/cenniki.html">Otwórz demo →</a></div></article>
+    <article class="card"><a class="shot" href="demo/raporty.html" aria-label="Otwórz demo aplikacji raportowej"><img src="img/raporty.jpg" alt="Raport sieci punktów z wykresem miesięcznym i odsetkiem odmów" loading="lazy"></a>
+      <div class="body"><div class="tags"><span>Analiza danych</span><span>CSV / Excel</span><span>Dashboard</span></div>
+      <h3>Aplikacja raportowa dla sieci punktów</h3>
+      <p><b>Problem:</b> comiesięczny raport składany godzinami w Excelu.</p>
+      <p><b>Rozwiązanie:</b> wgrywasz plik wsadowy i od razu masz realizację, odmowy, utracony przychód i obsadę w każdym mieście.</p>
+      <a class="go" href="demo/raporty.html">Otwórz demo →</a></div></article>
+    <article class="card"><a class="shot" href="demo/panel.html" aria-label="Otwórz demo panelu podwykonawców"><img src="img/panel.jpg" alt="Lista zleceń ekipy i karta zlecenia z podpowiedzią dodatków" loading="lazy"></a>
+      <div class="body"><div class="tags"><span>Aplikacja webowa</span><span>Obieg dokumentów</span><span>Teams</span></div>
+      <h3>Panel podwykonawców z rozliczeniami</h3>
+      <p><b>Problem:</b> zlecenia mailem i telefonem, rozliczenia w różnych formach, poprawki w długich wątkach.</p>
+      <p><b>Rozwiązanie:</b> wspólny panel dla ekipy i biura: etapy zlecenia, rozliczenie liczone ze stawek, akceptacja i powiadomienia.</p>
+      <a class="go" href="demo/panel.html">Otwórz demo →</a></div></article>
+    <article class="card"><a class="shot" href="demo/dostepnosc.html" aria-label="Otwórz demo silnika dostępności"><img src="img/dostepnosc.jpg" alt="Wynik wyszukiwania sprzętu z drabinką kroków i grafikiem maszyn" loading="lazy"></a>
+      <div class="body"><div class="tags"><span>Logika biznesowa</span><span>Rezerwacje</span></div>
+      <h3>Silnik dostępności z zamiennikami</h3>
+      <p><b>Problem:</b> gdy sprzęt jest zajęty, każdy pracownik sam szuka, co zaproponować w zamian.</p>
+      <p><b>Rozwiązanie:</b> zawsze ta sama kolejność: model, zamiennik, klasa wyżej, inny oddział z transportem, albo najbliższy wolny termin.</p>
+      <a class="go" href="demo/dostepnosc.html">Otwórz demo →</a></div></article>
+  </div>
+  <p class="note">Firmy, klienci i liczby w demach są fikcyjne.</p>
+</div></section>
+<section><div class="wrap"><div class="contact" style="grid-template-columns:minmax(0,1.4fr) auto">
+  <div><h2>Masz pracę, która zjada godziny? Albo materiał, który czeka na montaż?</h2><p>Opisz krótko, czego potrzebujesz. Odpowiem z pytaniami albo wstępną wyceną.</p></div>
+  <div class="mail"><a class="btn pri" href="kontakt.html">Formularz kontaktowy</a><a class="btn" data-mailto href="kontakt.html"><span data-email>kontakt.danielp@icloud.com</span></a></div>
+</div></div></section>
+</main>
+<footer class="foot"><div class="wrap"><span>© <span data-year>2026</span> Daniel P. · automatyzacja i montaż wideo</span><span><a data-mailto href="kontakt.html"><span data-email>kontakt.danielp@icloud.com</span></a></span></div></footer>
+<div class="toast" id="toast" hidden role="status"></div>
+<script src="assets/site.js"></script>
+</body>
+</html>

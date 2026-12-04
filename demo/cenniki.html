@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cennikownia demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool, calm and exact, like a product already in daily use
+   IDEA a wholesaler's price book: one client, many dated versions, one current
+   PICTURE the version timeline above the live price table of the chosen client
+   COLOUR espresso sidebar, white ground, cherry red accent, green = in force, blue = planned
+   TYPE Figtree 700 titles + Figtree text
+   LAYOUT sidebar | client list | price list; on phone: top bar, client select, stacked rows */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#17110d);--pan:light-dark(#faf5ef,#221a14);--ink:light-dark(#22160f,#f3ebe3);--mute:light-dark(#6f5c4f,#bba999);--line:light-dark(#eadfd3,#3b2d23);--esp:light-dark(#2b1a12,#0e0806);--crema:#e8c79a;--acc:light-dark(#b3311d,#ff8a6d);--accb:light-dark(#b3311d,#d4502f);--ok:light-dark(#21683f,#7bd8a3);--okbg:light-dark(#e3f2e8,#173222);--pl:light-dark(#1f56a8,#9cbfff);--plbg:light-dark(#e6eefb,#1a2740)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100%}
+.side{background:var(--esp);color:#f3e7da;padding:22px 14px;display:flex;flex-direction:column;gap:22px}
+.brand{display:flex;gap:10px;align-items:center;padding:0 6px}
+.brand b{display:block;font-size:19px;letter-spacing:-.01em}
+.brand span{display:block;font-size:13px;color:var(--crema)}
+#nav{display:flex;flex-direction:column;gap:4px}
+#nav button{background:none;border:0;text-align:left;padding:10px 12px;border-radius:8px;cursor:pointer;color:#e9dccf;min-height:44px}
+#nav button:hover{background:#ffffff14}
+#nav button.on{background:#ffffff24;color:#fff;font-weight:600}
+.demo{margin-top:auto;font-size:13px;color:#cdb9a5;border-top:1px solid #ffffff22;padding:14px 6px 0}
+.demo button{margin-top:8px;background:none;border:1px solid #ffffff40;color:#f3e7da;border-radius:8px;padding:8px 10px;cursor:pointer;min-height:40px}
+main{padding:26px clamp(16px,3vw,36px) 56px}
+h1{font-size:clamp(26px,3vw,34px);line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font-size:22px;margin:0 0 6px;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:6px 0 0;max-width:68ch}
+.cwrap{display:grid;grid-template-columns:250px minmax(0,1fr);gap:26px;align-items:start}
+.clist{position:sticky;top:16px}
+input,select{font-size:16px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 11px;min-height:44px;width:100%}
+label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
+#clients{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:2px}
+#clients button{width:100%;text-align:left;border:0;background:none;border-radius:8px;padding:9px 11px;cursor:pointer;display:block}
+#clients button:hover{background:var(--pan)}
+#clients button.on{background:var(--pan);box-shadow:inset 0 0 0 1px var(--line)}
+#clients b{display:block;font-weight:600;font-size:15px}
+#clients small{display:block;color:var(--mute);font-size:13px}
+#csel{display:none}
+.tag{display:inline-block;font-size:13px;line-height:1.5;padding:1px 9px;border-radius:99px;font-weight:600;white-space:nowrap}
+.t-ok{background:var(--okbg);color:var(--ok)}
+.t-pl{background:var(--plbg);color:var(--pl)}
+.t-ar{background:var(--pan);color:var(--mute);box-shadow:inset 0 0 0 1px var(--line)}
+.chead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;align-items:flex-end}
+.btn{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 14px;min-height:44px;cursor:pointer;font-weight:600;white-space:nowrap}
+.btn:hover{background:var(--pan)}
+.btn.pri{background:var(--accb);border-color:var(--accb);color:#fff}
+.btn.pri:hover{filter:brightness(1.08)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--pl);outline-offset:2px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.tl{position:relative;height:96px;margin:24px 34px 10px}
+.trk{position:absolute;left:0;right:0;top:46px;height:6px;border-radius:3px;background:var(--line)}
+.seg{position:absolute;top:46px;height:6px}
+.seg.ar{background:color-mix(in srgb,var(--mute) 45%,transparent)}
+.seg.ok{background:var(--ok)}
+.seg.pl{background:repeating-linear-gradient(90deg,var(--pl) 0 8px,transparent 8px 13px)}
+.tp{position:absolute;top:0;transform:translateX(-50%);border:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;padding:0 4px;min-width:48px;font-size:13px;color:var(--mute);line-height:1.2;white-space:nowrap}
+.tp span{height:32px;display:flex;flex-direction:column;justify-content:flex-end}
+.tp i{width:18px;height:18px;border-radius:50%;background:var(--bg);border:4px solid var(--mute);margin-top:8px;transition:transform .2s}
+.tp.ok i{border-color:var(--ok)}
+.tp.pl i{border-color:var(--pl)}
+.tp.sel{color:var(--ink);font-weight:700}
+.tp.sel i{transform:scale(1.25);background:var(--ink)}
+.today{position:absolute;top:40px;height:22px;width:2px;background:var(--acc);transform:translateX(-1px)}
+.today span{position:absolute;top:24px;left:50%;transform:translateX(-50%);font-size:13px;color:var(--acc);font-weight:700;white-space:nowrap}
+.vbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;background:var(--pan);border:1px solid var(--line);border-radius:12px}
+.vinfo{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.vinfo b{font-size:18px}
+.vinfo small{color:var(--mute);font-size:14px}
+.hint{color:var(--mute);font-size:14px;margin:12px 2px 6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:10px;border-bottom:1px solid var(--line);vertical-align:bottom}
+td{padding:9px 10px;border-bottom:1px solid var(--line)}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.cat td{font-weight:700;padding-top:20px;font-size:15px;border-bottom:1px solid color-mix(in srgb,var(--ink) 35%,transparent)}
+.up{color:var(--acc);font-weight:600}
+.down{color:var(--ok);font-weight:600}
+.same{color:var(--mute)}
+.ed{width:112px;text-align:right;min-height:38px;padding:6px 8px;font-variant-numeric:tabular-nums}
+.stats{display:flex;flex-wrap:wrap;gap:10px 28px;margin:18px 0}
+.stats div{font-size:14px;color:var(--mute)}
+.stats b{display:block;font-size:28px;color:var(--ink);line-height:1.1;font-variant-numeric:tabular-nums}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:18px 0 6px}
+.tools label{margin:0 0 6px}
+.mx td:first-child,.mx th:first-child{position:sticky;left:0;background:var(--bg);z-index:1}
+.mx th{min-width:96px}
+.best{color:var(--ok);font-weight:700}
+.plist{margin:26px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.plist li{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--pan)}
+.plist small{display:block;color:var(--mute);font-size:13px}
+.modal{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:16px;z-index:9}
+.modal[hidden]{display:none}
+.mbox{background:var(--bg);border-radius:14px;max-width:860px;width:100%;max-height:calc(100% - 32px);overflow:auto;padding:22px}
+.mbox.narrow{max-width:480px}
+.err{color:var(--acc);font-size:14px;min-height:1.5em;margin:10px 0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:10px;max-width:min(560px,calc(100% - 32px));font-size:14px;z-index:10;display:flex;gap:12px;align-items:center}
+.toast[hidden]{display:none}
+.toast button{background:none;border:1px solid currentColor;color:inherit;border-radius:6px;padding:4px 10px;cursor:pointer}
+.a4{width:100%;max-width:760px;margin:14px auto;background:#fff;color:#22160f;box-shadow:0 1px 10px #0003;font:13px/1.45 Figtree,system-ui,sans-serif;padding-bottom:22px}
+.a4 .hd{background:#2b1a12;color:#f3e7da;padding:20px 28px;display:flex;justify-content:space-between;gap:16px;align-items:center}
+.a4 .hd b{font-size:17px;display:block}
+.a4 .hd span{color:#e8c79a}
+.a4 .bd{padding:18px 28px 0}
+.a4 h3{font-size:22px;margin:0;letter-spacing:-.01em}
+.a4 table{margin-top:12px}
+.a4 th{color:#6f5c4f;border-color:#d9cabb;padding:6px 8px;font-size:13px}
+.a4 td{border-color:#eee3d8;padding:5px 8px;font-size:13px}
+.a4 tr.cat td{border-color:#2b1a12;font-size:13px;padding-top:12px}
+.a4 .ft{padding:14px 28px 0;color:#6f5c4f;font-size:13px}
+@media(max-width:860px){
+.app{grid-template-columns:minmax(0,1fr)}
+.side{flex-direction:row;flex-wrap:wrap;align-items:center;padding:12px 16px;gap:8px 16px}
+#nav{flex-direction:row;flex-wrap:wrap}
+.demo{margin:0;border:0;padding:0;width:100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.demo button{margin:0}
+.cwrap{grid-template-columns:minmax(0,1fr);gap:16px}
+.clist{position:static}
+#q,#clients{display:none}
+#csel{display:block}
+}
+@media(max-width:600px){
+.tl{margin:20px 26px 6px}
+.stack thead{display:none}
+.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}
+.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 2px;text-align:right}
+.stack td::before{content:attr(data-l);color:var(--mute);font-size:14px;text-align:left}
+.stack td:first-child{font-weight:600;text-align:left}
+.stack tr.cat td{padding-top:12px}
+}
+@media(prefers-reduced-motion:reduce){.tp i{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><ellipse cx="17" cy="17" rx="11" ry="14" transform="rotate(32 17 17)" fill="#e8c79a"/><path d="M10 26c6-4 8-14 14-18" stroke="#2b1a12" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
+      <div><b>Cennikownia</b><span>Ziarno i Liść · hurtownia</span></div>
+    </div>
+    <nav id="nav" aria-label="Widoki">
+      <button data-v="cenniki" class="on">Cenniki klientów</button>
+      <button data-v="tablica">Tablica cen</button>
+      <button data-v="produkty">Katalog produktów</button>
+    </nav>
+    <div class="demo">Wersja demonstracyjna. Hurtownia, klienci i ceny są fikcyjne, a zmiany znikają po odświeżeniu strony.
+      <a href="../portfolio.html" style="display:inline-block;margin-top:10px;color:inherit;font-weight:600">← Wróć do portfolio Daniela P.</a><button id="reset" type="button">Przywróć dane demo</button></div>
+  </aside>
+  <main>
+    <section id="v-cenniki" class="view">
+      <div class="cwrap">
+        <div class="clist">
+          <input id="q" type="search" placeholder="Szukaj klienta lub miasta" aria-label="Szukaj klienta">
+          <select id="csel" aria-label="Wybierz klienta"></select>
+          <ul id="clients"></ul>
+        </div>
+        <div id="cmain"></div>
+      </div>
+    </section>
+    <section id="v-tablica" class="view" hidden>
+      <h1>Tablica cen</h1>
+      <p class="sub">Zbiorczy arkusz: cena netto każdego produktu u każdego klienta w wybranym dniu. Budowany na bieżąco z wersji cenników, więc zawsze jest aktualny.</p>
+      <div class="tools">
+        <div><label for="t-date">Stan na dzień</label><input id="t-date" type="date"></div>
+        <button class="btn pri" id="t-xls" type="button">Pobierz Excel</button>
+        <button class="btn" id="t-sp" type="button">Zapisz w SharePoint</button>
+      </div>
+      <div class="stats" id="t-stats"></div>
+      <div class="scroll"><table class="mx" id="t-tab"></table></div>
+      <h2 style="margin-top:30px">Zaplanowane zmiany po tej dacie</h2>
+      <ul class="plist" id="t-plan"></ul>
+    </section>
+    <section id="v-produkty" class="view" hidden>
+      <h1>Katalog produktów</h1>
+      <p class="sub">Cennik bazowy hurtowni na dziś. Ceny indywidualne liczone są od tych cen z rabatem z umowy klienta.</p>
+      <div class="scroll" style="margin-top:18px"><table class="stack" id="p-tab"></table></div>
+    </section>
+  </main>
+</div>
+<div id="modal" class="modal" hidden><div class="mbox" id="mbox" role="dialog" aria-modal="true"></div></div>
+<div id="toast" class="toast" hidden role="status"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const now=new Date();
+const T=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());
+const fd=s=>s.split('-').reverse().join('.');
+const r2=n=>Math.round(n*100)/100;
+const zl=n=>n.toLocaleString('pl-PL',{minimumFractionDigits:2,maximumFractionDigits:2})+' zł';
+const pc=n=>(n>0?'+':n<0?'−':'')+Math.abs(n).toLocaleString('pl-PL',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
+const ms=s=>{const[a,b,c]=s.split('-').map(Number);return Date.UTC(a,b-1,c)};
+const iso=t=>{const d=new Date(t);return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())};
+const dayBefore=s=>iso(ms(s)-864e5);
+const nextFirst=s=>{let[y,m]=s.split('-').map(Number);m++;if(m>12){m=1;y++}return y+'-'+pad(m)+'-01'};
+const VAT=.23;
+const CATS={zk:'Kawa ziarnista',zm:'Kawa mielona',h:'Herbata',s:'Syropy',d:'Dodatki'};
+const P=[
+['k1','Espresso Classico 80/20','zk','kg',78],['k2','Brazylia Santos','zk','kg',84],['k3','Etiopia Sidamo','zk','kg',112],['k4','Kolumbia Supremo','zk','kg',96],['k5','Bezkofeinowa Swiss Water','zk','kg',104],
+['m1','Mielona do przelewu','zm','kg',82],['m2','Mielona espresso 70/30','zm','kg',74],
+['h1','Earl Grey liściasta','h','kg',118],['h2','Sencha zielona','h','kg',136],['h3','Rooibos pomarańczowy','h','kg',98],['h4','Czarna ekspresowa, 100 szt.','h','op.',19.5],
+['s1','Syrop waniliowy 0,7 l','s','but.',24.9],['s2','Syrop karmelowy 0,7 l','s','but.',24.9],['s3','Syrop orzech laskowy 0,7 l','s','but.',26.4],
+['d1','Mleko owsiane barista 1 l','d','szt.',9.9],['d2','Kubek papierowy 250 ml, 50 szt.','d','op.',14.8]
+].map(([id,name,cat,unit,base])=>({id,name,cat,unit,base}));
+const PB=Object.fromEntries(P.map(p=>[p.id,p]));
+const F={'2025-09-01':.91,'2026-03-01':.96,'2026-09-01':1,'2027-01-01':1.045};
+const NOTE={'2025-09-01':'Cennik startowy po podpisaniu umowy','2026-03-01':'Aktualizacja po rocznych negocjacjach','2026-09-01':'Nowe ceny kawy po wzroście cen ziarna','2027-01-01':'Zmiana od nowego roku, uzgodniona na spotkaniu 18.11.2026'};
+const fac=(cat,date)=>{let f=.91;for(const k of Object.keys(F).sort())if(k<=date)f=F[k];return cat==='zk'||cat==='zm'?f:1-(1-f)/2};
+const SEED=[
+['Hotel Nad Wartą','Nad Wartą','Poznań','Hotel','A. Nowicka',['zk','h','d'],{zk:12,h:10,d:5},['2025-09-01','2026-03-01','2026-09-01','2027-01-01']],
+['Kawiarnia Ładna Pogoda','Ładna Pogoda','Kraków','Kawiarnia','M. Zając',['zk','h','s','d'],{zk:8,s:10,d:5},['2026-03-01','2026-09-01']],
+['Bistro Zielony Talerz','Zielony Talerz','Wrocław','Restauracja','A. Nowicka',['zm','h','s'],{zm:5,h:5,s:5},['2025-09-01','2026-09-01','2027-01-01']],
+['Sieć kawiarni Trzy Filiżanki','Trzy Filiżanki','Warszawa · 6 lokali','Sieć','K. Wróbel',['zk','zm','h','s','d'],{zk:15,zm:15,h:12,s:12,d:8},['2025-09-01','2026-03-01','2026-09-01','2027-01-01']],
+['Pensjonat Pod Lipami','Pod Lipami','Zakopane','Hotel','M. Zając',['zk','zm','h'],{zk:6,zm:6,h:6},['2026-03-01']],
+['Cowork Przystań','Przystań','Gdańsk','Biuro','K. Wróbel',['zm','h','d'],{zm:4,h:4,d:4},['2026-09-01']],
+['Cukiernia Słodki Róg','Słodki Róg','Łódź','Kawiarnia','M. Zając',['zk','s','d'],{zk:7,s:7,d:7},['2025-09-01','2026-03-01']],
+['Restauracja Stara Przędzalnia','Stara Przędzalnia','Lublin','Restauracja','A. Nowicka',['zk','h'],{zk:9,h:9},['2026-03-01','2026-09-01','2027-01-01']]
+];
+let C=[];
+const seed=()=>{C=SEED.map(([name,short,city,seg,owner,cats,disc,dates])=>({name,short,city,seg,owner,cats,v:dates.map(from=>{const prices={};P.filter(p=>cats.includes(p.cat)).forEach(p=>{prices[p.id]=r2(Math.round(p.base*fac(p.cat,from)*(1-(disc[p.cat]||0)/100)*10)/10)});return{from,note:NOTE[from]||'',prices}})}))};
+seed();
+const curIdx=(c,d=T)=>{let k=-1;c.v.forEach((v,i)=>{if(v.from<=d)k=i});return k};
+const vAt=(c,d)=>{const i=curIdx(c,d);return i<0?null:c.v[i]};
+const st=(c,i,d=T)=>{const v=c.v[i];if(v.from>d)return'pl';const n=c.v[i+1];return n&&n.from<=d?'ar':'ok'};
+const LBL={ok:'Aktualny',pl:'Zaplanowany',ar:'Archiwalny'};
+const avgCh=(a,b)=>{const ks=Object.keys(b.prices).filter(k=>a.prices[k]!=null);if(!ks.length)return null;return ks.reduce((s,k)=>s+(b.prices[k]/a.prices[k]-1)*100,0)/ks.length};
+let ci=0,vi=curIdx(C[0]),q='',tDate=T,lastDel=null,DL=null;
+(async()=>{try{DL=(window.claude&&window.claude.use)?await window.claude.use('downloads'):null}catch(e){DL=null}})();
+let tt;
+const toast=(msg,undo)=>{const t=$('#toast');t.innerHTML=esc(msg)+(undo?'<button type="button" data-undo>Cofnij</button>':'');t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,undo?7000:4500)};
+const openM=(html,narrow)=>{$('#mbox').className='mbox'+(narrow?' narrow':'');$('#mbox').innerHTML=html;$('#modal').hidden=false;const f=$('#mbox').querySelector('input,button');if(f)f.focus()};
+const closeM=()=>{$('#modal').hidden=true};
+const libs={};
+const load=src=>libs[src]||(libs[src]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>{delete libs[src];rej(new Error('load'))};document.head.appendChild(s)}));
+const XLSX_URL='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+const save=async(filename,blob)=>{if(!DL){try{const b=blob instanceof Blob?blob:new Blob([blob]);const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Pobrano plik: '+filename)}catch(e){toast('Ta przeglądarka nie pozwala tu pobrać pliku.')}return}try{await DL.save({filename,data:blob});toast('Zapisano plik: '+filename)}catch(e){if(e&&e.code==='declined')return;toast('Nie udało się zapisać pliku ('+((e&&e.code)||'błąd')+').')}};
+
+const renderClients=()=>{
+  const ql=q.toLowerCase();
+  $('#clients').innerHTML=C.map((c,i)=>{if(ql&&!(c.name+' '+c.city).toLowerCase().includes(ql))return'';const pl=c.v.find(v=>v.from>T);
+    return `<li><button type="button" data-c="${i}" class="${i===ci?'on':''}"><b>${esc(c.name)}</b><small>${esc(c.city)} · ${esc(c.seg)}</small>${pl?`<span class="tag t-pl">zmiana od ${fd(pl.from)}</span>`:''}</button></li>`}).join('')||'<li class="hint">Brak klientów dla tej frazy.</li>';
+  $('#csel').innerHTML=C.map((c,i)=>`<option value="${i}" ${i===ci?'selected':''}>${esc(c.name)} · ${esc(c.city)}</option>`).join('');
+};
+const timeline=c=>{
+  const a=ms(c.v[0].from)-45*864e5,b=Math.max(ms(c.v[c.v.length-1].from),ms(T))+75*864e5,x=s=>((ms(s)-a)/(b-a)*100).toFixed(2);
+  let h='<div class="trk"></div>';
+  c.v.forEach((v,i)=>{const s=st(c,i),end=c.v[i+1]?x(c.v[i+1].from):100;h+=`<div class="seg ${s}" style="left:${x(v.from)}%;width:${(end-x(v.from)).toFixed(2)}%"></div>`});
+  h+=`<div class="today" style="left:${x(T)}%"><span>dziś</span></div>`;
+  c.v.forEach((v,i)=>{const s=st(c,i);h+=`<button type="button" class="tp ${s}${i===vi?' sel':''}" style="left:${x(v.from)}%" data-vi="${i}" aria-label="Wersja ${i+1}, od ${fd(v.from)}, ${LBL[s]}"><span>v${i+1}<br>${fd(v.from).slice(0,6)+v.from.slice(2,4)}</span><i></i></button>`});
+  return `<div class="tl">${h}</div>`;
+};
+const rowsFor=(v,prev,edit)=>Object.keys(CATS).map(k=>{
+  const ps=P.filter(p=>p.cat===k&&v.prices[p.id]!=null);if(!ps.length)return'';
+  return `<tr class="cat"><td colspan="6" data-l="">${CATS[k]}</td></tr>`+ps.map(p=>{
+    const n=v.prices[p.id],o=prev&&prev.prices[p.id],d=o?(n/o-1)*100:null;
+    const dc=d==null?'<span class="same">nowa pozycja</span>':Math.abs(d)<.05?'<span class="same">bez zmian</span>':`<span class="${d>0?'up':'down'}">${pc(d)}</span>`;
+    const net=edit?`<input class="ed" type="number" step="0.10" min="0.01" id="ed-${p.id}" data-p="${p.id}" value="${n.toFixed(2)}" aria-label="Cena netto: ${esc(p.name)}">`:zl(n);
+    return `<tr><td data-l="">${esc(p.name)}</td><td data-l="J.m.">${p.unit}</td><td class="num" data-l="Cena netto">${net}</td><td class="num" data-l="VAT">23%</td><td class="num" data-l="Cena brutto">${zl(r2(n*(1+VAT)))}</td><td class="num" data-l="Zmiana">${prev?dc:'<span class="same">pierwsza wersja</span>'}</td></tr>`}).join('')}).join('');
+const renderClient=()=>{
+  const c=C[ci];if(vi<0||vi>=c.v.length)vi=Math.max(0,curIdx(c));
+  const v=c.v[vi],s=st(c,vi),prev=c.v[vi-1],nx=c.v[vi+1],avg=prev?avgCh(prev,v):null;
+  const range=nx?`do ${fd(dayBefore(nx.from))}`:'bezterminowo';
+  const hint=s==='pl'?'Wersja zaplanowana: ceny netto możesz poprawiać bezpośrednio w tabeli, aż wejdzie w życie.':s==='ok'?'Aktualnego cennika się nie edytuje. Zmiany po negocjacjach wprowadzasz jako nową wersję z datą obowiązywania.':'Wersja archiwalna, tylko do wglądu. Historia zostaje, żeby zawsze było wiadomo, jaka cena obowiązywała danego dnia.';
+  $('#cmain').innerHTML=`<div class="chead"><div><h1>${esc(c.name)}</h1><p class="sub">${esc(c.city)} · ${esc(c.seg)} · opiekun: ${esc(c.owner)} · ${Object.keys(v.prices).length} pozycji w cenniku</p></div><div class="acts"><button class="btn pri" id="b-new" type="button">Nowa wersja cennika</button></div></div>
+  ${timeline(c)}
+  <div class="vbar"><div class="vinfo"><span class="tag t-${s}">${LBL[s]}</span><b>Wersja ${vi+1}</b><small>od ${fd(v.from)} ${range}${avg!=null?` · średnio ${pc(avg)} wobec wersji ${vi}`:''}</small></div>
+  <div class="acts"><button class="btn" id="b-pdf" type="button">Podgląd PDF</button><button class="btn" id="b-xls" type="button">Excel</button><button class="btn" id="b-sp" type="button">Zapisz w SharePoint</button>${s==='pl'?'<button class="btn" id="b-del" type="button">Usuń wersję</button>':''}</div></div>
+  ${v.note?`<p class="hint"><b>Uwagi:</b> ${esc(v.note)}</p>`:''}<p class="hint">${hint}</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Produkt</th><th>J.m.</th><th class="num">Cena netto</th><th class="num">VAT</th><th class="num">Cena brutto</th><th class="num">Zmiana</th></tr></thead><tbody>${rowsFor(v,prev,s==='pl')}</tbody></table></div>`;
+};
+const renderTab=()=>{
+  $('#t-date').value=tDate;
+  const act=C.map(c=>({c,v:vAt(c,tDate)}));
+  const head=`<thead><tr><th>Produkt</th><th class="num">Katalog</th>${C.map(c=>`<th class="num">${esc(c.short)}</th>`).join('')}</tr></thead>`;
+  const body=Object.keys(CATS).map(k=>`<tr class="cat"><td>${CATS[k]}</td><td colspan="${C.length+1}"></td></tr>`+P.filter(p=>p.cat===k).map(p=>{
+    const vals=act.map(a=>a.v&&a.v.prices[p.id]!=null?a.v.prices[p.id]:null),mn=Math.min(...vals.filter(x=>x!=null));
+    return `<tr><td>${esc(p.name)} <span class="same">/ ${p.unit}</span></td><td class="num">${zl(r2(p.base*fac(p.cat,tDate)))}</td>${vals.map(x=>`<td class="num${x===mn?' best':''}">${x==null?'<span class="same">—</span>':zl(x)}</td>`).join('')}</tr>`}).join('')).join('');
+  $('#t-tab').innerHTML=head+'<tbody>'+body+'</tbody>';
+  const plan=[];C.forEach(c=>c.v.forEach((v,i)=>{if(v.from>tDate)plan.push({c,v,i,a:c.v[i-1]?avgCh(c.v[i-1],v):null})}));plan.sort((x,y)=>x.v.from<y.v.from?-1:1);
+  const inF=act.filter(a=>a.v).length;
+  $('#t-stats').innerHTML=`<div><b>${C.length}</b>klientów</div><div><b>${inF}</b>cenników w mocy</div><div><b>${plan.length}</b>zmian zaplanowanych</div><div><b>${P.length}</b>produktów</div>`;
+  $('#t-plan').innerHTML=plan.map(x=>`<li><b>${esc(x.c.name)}</b><small>wersja ${x.i+1} od ${fd(x.v.from)}${x.a!=null?' · średnio '+pc(x.a):''}</small></li>`).join('')||'<li><small>Brak zaplanowanych zmian po tej dacie.</small></li>';
+};
+const renderProd=()=>{
+  $('#p-tab').innerHTML=`<thead><tr><th>Produkt</th><th>Kategoria</th><th>J.m.</th><th class="num">Cena katalogowa netto</th><th class="num">Brutto</th><th class="num">U klientów</th></tr></thead><tbody>`+P.map(p=>{const n=r2(p.base*fac(p.cat,T)),cnt=C.filter(c=>{const v=vAt(c,T);return v&&v.prices[p.id]!=null}).length;
+    return `<tr><td data-l="">${esc(p.name)}</td><td data-l="Kategoria">${CATS[p.cat]}</td><td data-l="J.m.">${p.unit}</td><td class="num" data-l="Netto">${zl(n)}</td><td class="num" data-l="Brutto">${zl(r2(n*(1+VAT)))}</td><td class="num" data-l="U klientów">${cnt}</td></tr>`}).join('')+'</tbody>';
+};
+const show=v=>{document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='tablica')renderTab();if(v==='produkty')renderProd()};
+const all=()=>{renderClients();renderClient()};
+
+const a4=(c,v,i)=>`<div class="a4" id="a4"><div class="hd"><div><b>Ziarno i Liść</b><span>Hurtownia kawy i herbaty · ul. Palacza 12, Poznań</span></div><svg width="40" height="40" viewBox="0 0 34 34" aria-hidden="true"><ellipse cx="17" cy="17" rx="11" ry="14" transform="rotate(32 17 17)" fill="#e8c79a"/><path d="M10 26c6-4 8-14 14-18" stroke="#2b1a12" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></div>
+<div class="bd"><div style="color:#6f5c4f">Cennik indywidualny</div><h3>${esc(c.name)}</h3><div>${esc(c.city)} · wersja ${i+1} · obowiązuje od ${fd(v.from)}</div>
+<table><thead><tr><th>Produkt</th><th>J.m.</th><th class="num">Cena netto</th><th class="num">VAT</th><th class="num">Cena brutto</th></tr></thead><tbody>${Object.keys(CATS).map(k=>{const ps=P.filter(p=>p.cat===k&&v.prices[p.id]!=null);return ps.length?`<tr class="cat"><td colspan="5">${CATS[k]}</td></tr>`+ps.map(p=>`<tr><td>${esc(p.name)}</td><td>${p.unit}</td><td class="num">${zl(v.prices[p.id])}</td><td class="num">23%</td><td class="num">${zl(r2(v.prices[p.id]*(1+VAT)))}</td></tr>`).join(''):''}).join('')}</tbody></table></div>
+<div class="ft">Ceny w PLN. Cennik obowiązuje od ${fd(v.from)} do wejścia w życie kolejnej wersji. Opiekun handlowy: ${esc(c.owner)}. Wygenerowano w Cennikowni ${fd(T)}.<br>Dokument demonstracyjny, dane fikcyjne.</div></div>`;
+
+const sheetFor=(c,v,i)=>{
+  const X=window.XLSX,rows=[['Ziarno i Liść · hurtownia kawy i herbaty'],['Cennik dla',c.name],['Wersja',i+1],['Obowiązuje od',fd(v.from)],[],['Kategoria','Produkt','J.m.','Cena netto','VAT','Cena brutto']];
+  const ws=X.utils.aoa_to_sheet(rows);let r=7;
+  Object.keys(CATS).forEach(k=>P.filter(p=>p.cat===k&&v.prices[p.id]!=null).forEach(p=>{
+    X.utils.sheet_add_aoa(ws,[[CATS[k],p.name,p.unit,v.prices[p.id],VAT]],{origin:'A'+r});
+    ws['D'+r].z='#,##0.00 "zł"';ws['E'+r].z='0%';ws['F'+r]={t:'n',v:r2(v.prices[p.id]*(1+VAT)),f:`ROUND(D${r}*(1+E${r}),2)`,z:'#,##0.00 "zł"'};r++}));
+  ws['!ref']='A1:F'+(r-1);ws['!cols']=[{wch:16},{wch:32},{wch:6},{wch:13},{wch:6},{wch:13}];return ws;
+};
+const sname=s=>s.replace(/[\\/?*[\]:]/g,'').slice(0,31);
+const fname=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ł/g,'l').replace(/Ł/g,'L').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'');
+const xlsClient=async()=>{const c=C[ci],v=c.v[vi];try{await load(XLSX_URL)}catch(e){toast('Nie udało się wczytać modułu Excela. Sprawdź połączenie.');return}
+  const X=window.XLSX,wb=X.utils.book_new();X.utils.book_append_sheet(wb,sheetFor(c,v,vi),'Cennik');
+  await save(`Cennik_${fname(c.short)}_v${vi+1}_od_${v.from}.xlsx`,new Blob([X.write(wb,{bookType:'xlsx',type:'array'})]))};
+const xlsTab=async()=>{try{await load(XLSX_URL)}catch(e){toast('Nie udało się wczytać modułu Excela. Sprawdź połączenie.');return}
+  const X=window.XLSX,wb=X.utils.book_new(),act=C.map(c=>vAt(c,tDate));
+  const aoa=[['Tablica cen · stan na',fd(tDate)],[],['Kategoria','Produkt','J.m.','Katalog',...C.map(c=>c.short)]];
+  P.forEach(p=>aoa.push([CATS[p.cat],p.name,p.unit,r2(p.base*fac(p.cat,tDate)),...act.map(v=>v&&v.prices[p.id]!=null?v.prices[p.id]:'')]));
+  const ws=X.utils.aoa_to_sheet(aoa);ws['!cols']=[{wch:16},{wch:32},{wch:6},...Array(C.length+1).fill({wch:15})];
+  X.utils.book_append_sheet(wb,ws,'Tablica cen');
+  C.forEach((c,k)=>{if(act[k])X.utils.book_append_sheet(wb,sheetFor(c,act[k],c.v.indexOf(act[k])),sname(c.short))});
+  await save(`Tablica_cen_${tDate}.xlsx`,new Blob([X.write(wb,{bookType:'xlsx',type:'array'})]))};
+const pdfNow=async()=>{const b=$('#pdf-go');b.disabled=true;b.textContent='Przygotowuję PDF…';
+  try{await load('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');await load('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+    const cv=await window.html2canvas($('#a4'),{scale:2,backgroundColor:'#ffffff'});const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
+    let W=210,H=cv.height*210/cv.width;if(H>297){W=W*297/H;H=297}
+    pdf.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',(210-W)/2,0,W,H);
+    const c=C[ci];await save(`Cennik_${fname(c.short)}_v${vi+1}_od_${c.v[vi].from}.pdf`,pdf.output('blob'))}
+  catch(e){toast('Nie udało się przygotować PDF. Sprawdź połączenie i spróbuj ponownie.')}
+  b.disabled=false;b.textContent='Pobierz PDF'};
+
+const newVer=()=>{const c=C[ci],last=c.v[c.v.length-1],def=nextFirst(last.from>T?last.from:T);
+  openM(`<h2>Nowa wersja cennika</h2><p class="sub">${esc(c.name)}. Nowa wersja powstanie jako kopia wersji ${c.v.length} (od ${fd(last.from)}). Poprzednia wersja zamknie się automatycznie dzień wcześniej.</p>
+  <label for="nv-d">Obowiązuje od</label><input id="nv-d" type="date" value="${def}">
+  <label for="nv-s">Zmiana cen dotyczy</label><select id="nv-s"><option value="all">Wszystkich pozycji</option>${c.cats.map(k=>`<option value="${k}">${CATS[k]}</option>`).join('')}</select>
+  <label for="nv-p">Zmiana cen, %</label><input id="nv-p" type="number" step="0.5" value="0">
+  <label for="nv-n">Uwagi, np. ustalenia ze spotkania</label><input id="nv-n" type="text" maxlength="140">
+  <p class="err" id="nv-e"></p><div class="acts"><button class="btn pri" id="nv-ok" type="button">Utwórz wersję</button><button class="btn" type="button" data-close>Anuluj</button></div>`,true)};
+const createVer=()=>{const c=C[ci],last=c.v[c.v.length-1],d=$('#nv-d').value,sc=$('#nv-s').value,p=parseFloat(String($('#nv-p').value).replace(',','.')),e=$('#nv-e');
+  if(!d){e.textContent='Podaj datę wejścia w życie.';return}
+  if(d<=last.from){e.textContent=`Data musi być późniejsza niż ${fd(last.from)}, czyli start ostatniej wersji.`;return}
+  if(isNaN(p)||p<-50||p>50){e.textContent='Zmiana cen musi mieścić się między −50% a 50%.';return}
+  const prices={};Object.entries(last.prices).forEach(([k,n])=>{prices[k]=(sc==='all'||PB[k].cat===sc)?r2(Math.round(n*(1+p/100)*10)/10):n});
+  c.v.push({from:d,note:$('#nv-n').value.trim(),prices});vi=c.v.length-1;closeM();all();toast(`Utworzono wersję ${vi+1}, obowiązuje od ${fd(d)}.`)};
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t){if(e.target.id==='modal')closeM();return}
+  if(t.dataset.v)show(t.dataset.v);
+  else if(t.dataset.c!=null){ci=+t.dataset.c;vi=curIdx(C[ci]);all()}
+  else if(t.dataset.vi!=null){vi=+t.dataset.vi;renderClient()}
+  else if(t.id==='b-new')newVer();
+  else if(t.id==='nv-ok')createVer();
+  else if(t.dataset.close!=null)closeM();
+  else if(t.id==='b-pdf'){const c=C[ci];openM(`<div class="chead"><h2>Podgląd PDF</h2><div class="acts"><button class="btn pri" id="pdf-go" type="button">Pobierz PDF</button><button class="btn" type="button" data-close>Zamknij</button></div></div>${a4(c,c.v[vi],vi)}`)}
+  else if(t.id==='pdf-go')pdfNow();
+  else if(t.id==='b-xls')xlsClient();
+  else if(t.id==='t-xls')xlsTab();
+  else if(t.id==='b-sp'){const c=C[ci],v=c.v[vi];toast(`Zapisano w SharePoint: Cenniki / ${c.short} / Cennik_v${vi+1}_od_${v.from}.pdf i .xlsx (w demo zapis jest symulowany).`)}
+  else if(t.id==='t-sp')toast(`Zapisano w SharePoint: Cenniki / Tablica_cen_${tDate}.xlsx (w demo zapis jest symulowany).`);
+  else if(t.id==='b-del'){const c=C[ci];lastDel={ci,i:vi,v:c.v[vi]};c.v.splice(vi,1);vi=curIdx(c);all();toast('Usunięto zaplanowaną wersję.',true)}
+  else if(t.dataset.undo!=null&&lastDel){C[lastDel.ci].v.splice(lastDel.i,0,lastDel.v);ci=lastDel.ci;vi=lastDel.i;lastDel=null;$('#toast').hidden=true;all()}
+  else if(t.id==='reset'){seed();ci=0;vi=curIdx(C[0]);tDate=T;all();show('cenniki');toast('Przywrócono dane demo.')}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.classList.contains('ed')){const n=parseFloat(String(t.value).replace(',','.'));if(n>0){C[ci].v[vi].prices[t.dataset.p]=r2(n);renderClient();const f=$('#ed-'+t.dataset.p);if(f)f.closest('tr').querySelector('td:nth-child(5)').animate?.([{background:'var(--plbg)'},{background:'transparent'}],{duration:700})}else{t.value=C[ci].v[vi].prices[t.dataset.p].toFixed(2)}}
+  else if(t.id==='csel'){ci=+t.value;vi=curIdx(C[ci]);all()}
+  else if(t.id==='t-date'&&t.value){tDate=t.value;renderTab()}
+});
+$('#q').addEventListener('input',e=>{q=e.target.value;renderClients()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)closeM()});
+all();
+}
+</script>
+</body>
+</html>

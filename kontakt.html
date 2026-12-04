@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kontakt – Daniel P.</title>
+<meta name="description" content="Napisz do mnie: formularz kontaktowy i e-mail.">
+<link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap nav">
+  <a class="logo" href="index.html" aria-label="Daniel P., strona główna"><svg class="mark" viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="38" fill="#d63b22"/><text x="38" y="49" text-anchor="middle" font-family="Archivo,system-ui,sans-serif" font-weight="800" font-size="31" fill="#fff" style="font-stretch:112%">DP</text></svg>Daniel P.</a>
+  <nav aria-label="Zakładki"><a href="index.html">Start</a><a href="o-mnie.html">O mnie</a><a href="uslugi.html">Usługi</a><a href="portfolio.html">Portfolio</a><a href="wideo.html">Wideo</a><a href="kontakt.html">Kontakt</a></nav>
+  <a class="btn pri" href="kontakt.html">Napisz do mnie</a>
+</div></header>
+<main>
+
+<div class="wrap phead">
+  <span class="kick">Kontakt</span>
+  <h1>Napisz, nad czym pracujesz</h1>
+  <p class="lead">Opisz krótko, co chcesz usprawnić albo jaki film zmontować. Odpowiem z pytaniami albo wstępną wyceną.</p>
+</div>
+<section style="padding-top:10px"><div class="wrap contactgrid">
+  <div class="cinfo">
+    <div class="item"><span>E-mail</span><b data-email>kontakt.danielp@icloud.com</b><div class="row"><a class="btn pri" data-mailto href="#">Napisz e-mail</a><button class="btn" data-copy type="button">Kopiuj adres</button></div></div>
+    <div class="item"><span>Współpraca</span><b>Zdalnie, w całej Polsce</b></div>
+    <div class="item"><span>Rozliczenie</span><b>Także przez Useme, z fakturą</b></div>
+  </div>
+  <form class="cform" id="cform" novalidate>
+    <h2 style="font-size:26px;margin-bottom:16px">Formularz kontaktowy</h2>
+    <div class="two2">
+      <div><label for="c-name">Imię lub firma</label><input id="c-name" name="name" autocomplete="name" required></div>
+      <div><label for="c-email">E-mail do odpowiedzi</label><input id="c-email" name="email" type="email" autocomplete="email" required></div>
+    </div>
+    <label for="c-topic">Czego dotyczy</label>
+    <select id="c-topic" name="topic"><option>Automatyzacja i raporty</option><option>Aplikacja lub panel</option><option>Montaż wideo</option><option>Napisy do filmu</option><option>Coś innego</option></select>
+    <div class="two2">
+      <div><label for="c-when">Termin (opcjonalnie)</label><input id="c-when" name="when" placeholder="np. do końca miesiąca"></div>
+      <div><label for="c-budget">Budżet (opcjonalnie)</label><select id="c-budget" name="budget"><option value="">Nie wiem jeszcze</option><option>do 500 zł</option><option>500–1500 zł</option><option>1500–5000 zł</option><option>powyżej 5000 zł</option></select></div>
+    </div>
+    <label for="c-msg">Opis</label>
+    <textarea id="c-msg" name="message" required placeholder="Co dziś robicie ręcznie albo jaki materiał masz do zmontowania?"></textarea>
+    <input class="hp" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <label class="chk" for="c-zgoda"><input id="c-zgoda" type="checkbox">Zgadzam się, żeby Daniel P. odpowiedział na moją wiadomość. Dane z formularza służą tylko do kontaktu w tej sprawie.</label>
+    <div class="send"><button class="btn pri" id="csend" type="submit">Wyślij wiadomość</button><p class="msg" id="fnote" style="color:var(--mute)"></p></div>
+    <p class="msg" id="cmsg" role="status" style="margin-top:10px"></p>
+  </form>
+</div></section>
+</main>
+<footer class="foot"><div class="wrap"><span>© <span data-year>2026</span> Daniel P. · automatyzacja i montaż wideo</span><span><a data-mailto href="kontakt.html"><span data-email>kontakt.danielp@icloud.com</span></a></span></div></footer>
+<div class="toast" id="toast" hidden role="status"></div>
+<script src="assets/site.js"></script>
+</body>
+</html>
