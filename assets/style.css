@@ -161,3 +161,6 @@ footer{padding-block:34px;color:var(--mute);font-size:14px;display:flex;flex-wra
 @media(max-width:900px){.teasers,.vals{grid-template-columns:minmax(0,1fr)}.cols,.contactgrid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){.svcgrid{grid-template-columns:minmax(0,1fr)}.cform .two2{grid-template-columns:minmax(0,1fr)}}
 footer.foot{display:block;padding:0}
+.phead.withpic{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:40px;align-items:center}
+.portrait{width:clamp(150px,18vw,240px);height:auto;border-radius:50%}
+@media(max-width:700px){.phead.withpic{grid-template-columns:minmax(0,1fr)}.phead.withpic .portrait{order:-1;width:140px}}

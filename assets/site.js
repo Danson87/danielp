@@ -11,7 +11,7 @@ $$('[data-mailto]').forEach(el=>{el.href='mailto:'+EMAIL+'?subject='+encodeURICo
 $$('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(EMAIL);toast('Skopiowano adres e-mail')}catch(e){toast('Adres: '+EMAIL)}}));
 
 const page=(location.pathname.split('/').pop()||'index.html').replace(/\.html$/,'')||'index';
-$$('.nav nav a').forEach(a=>{if((a.getAttribute('href')||'').replace(/\.html$/,'')===page){a.classList.add('on');const n=a.parentElement;if(n.scrollWidth>n.clientWidth)n.scrollLeft=a.offsetLeft-n.offsetLeft-16}});
+$$('.nav nav a').forEach(a=>{if((a.getAttribute('href')||'').replace(/\.html$/,'')===page){a.classList.add('on');const n=a.parentElement;const L=a.offsetLeft-n.offsetLeft;if(L+a.offsetWidth>n.clientWidth)n.scrollLeft=L+a.offsetWidth-n.clientWidth+16}});
 $$('[data-year]').forEach(el=>el.textContent=new Date().getFullYear());
 
 // Oś czasu na stronie startowej
